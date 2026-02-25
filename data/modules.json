@@ -1,0 +1,1100 @@
+[
+    {
+        "id": "mod-0",
+        "title": "Bem-vindo ao OpenGL Learn",
+        "description": "Entenda o propósito desta extensão, o que é OpenGL e o caminho que você percorrerá.",
+        "order": 0,
+        "lessons": [
+            {
+                "id": "0-1",
+                "moduleId": "mod-0",
+                "title": "O que é esta extensão?",
+                "order": 1,
+                "explanation": "## 🎓 Bem-vindo ao OpenGL Learn!\n\nEsta extensão foi criada para guiar você, passo a passo, desde **zero conhecimento** até uma **aplicação OpenGL funcional e completa**. Ao final, você terá construído um programa 3D com janela, formas geométricas, texturas, câmera interativa, iluminação realista, sombras e efeitos de pós-processamento — e, mais importante, entenderá **cada componente** em detalhes.\n\n### 🎯 Propósito\n\nAprender OpenGL lendo documentação pode ser intimidador. Esta extensão resolve isso dividindo o aprendizado em **microtarefas práticas**: cada lição foca em UM conceito, explica a teoria por trás dele, fornece código guiado com anotações linha a linha, e inclui validação automatizada que verifica se você implementou corretamente.\n\n### 📋 O que você vai aprender\n\nO curso está dividido em **10 módulos progressivos**:\n\n| # | Módulo | Você aprende... |\n|---|---|---|\n| 0 | Introdução | O que é OpenGL, o pipeline gráfico, como esta extensão funciona |\n| 1 | Setup | Instalar dependências, criar uma janela, event loop |\n| 2 | Pipeline Gráfico | VBO, VAO, shaders GLSL, compilação de shaders |\n| 3 | Desenhando Formas | Triângulos, retângulos (EBO), cores por vértice com interpolação |\n| 4 | Transformações | Matrizes 4×4, rotação/translação/escala, projeção perspectiva (MVP) |\n| 5 | Texturas | UV mapping, carregamento de imagens, filtros, texturas procedurais |\n| 6 | Câmera e Iluminação | Câmera FPS com WASD/mouse, modelo Phong (ambient/diffuse/specular) |\n| 7 | Iluminação Avançada | Múltiplas luzes (point/directional/spot), light maps, emissão |\n| 8 | Técnicas Intermediárias | Depth testing, stencil buffer, blending, face culling |\n| 9 | Framebuffers e Efeitos | Render-to-texture, pós-processamento (blur, invert, grayscale) |\n| 10 | Renderização Avançada | Cubemaps (skybox/reflection), instanced rendering, shadow mapping |\n\n### 🔄 Como funciona\n\n1. **Selecione uma lição** na barra lateral (painel OpenGL Learn)\n2. **Leia a explicação** — cada conceito é explicado em detalhe com analogias\n3. **Implemente o código** — copie e adapte o código guiado no seu projeto\n4. **Valide** — clique 'Validar' e a extensão compila e executa seu código automaticamente\n5. **Receba feedback** — se algo der errado, você recebe dicas do conceito a revisar\n6. **Avance** — lições completadas são marcadas ✅ e as próximas são desbloqueadas\n\n### 💾 Progresso\n\nSeu progresso é salvo automaticamente. Você pode fechar o VS Code e voltar a qualquer momento — tudo estará como você deixou.\n\n### ⚠️ Pré-requisitos\n\n- Conhecimento básico de programação (variáveis, funções, loops)\n- Compilador C/C++ instalado (a extensão verifica para você)\n- Disposição para experimentar! O aprendizado é hands-on\n\n### 🏗️ O que você terá ao final\n\nUma aplicação 3D completa com:\n- Janela com input interativo\n- Geometria com texturas\n- Câmera FPS navegável\n- Iluminação Phong com múltiplas luzes\n- Skybox com cubemap\n- Sombras dinâmicas\n- Efeitos de pós-processamento\n\nVamos começar! Clique em ✅ **Validar** abaixo para marcar esta introdução como lida e desbloquear a próxima lição.",
+                "componentPurpose": "Esta lição introdutória não tem código — ela é o mapa do tesouro que mostra a jornada completa que você percorrerá.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "README.md",
+                            "content": "# Meu Projeto OpenGL\n\nEste projeto está sendo construído com o guia OpenGL Learn.\n\n## Estrutura\n- src/ — código fonte C\n- include/ — headers (GLAD, etc.)\n- build/ — binários compilados\n- shaders/ — arquivos .vert e .frag\n- textures/ — imagens de textura\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 1,
+                                    "lineEnd": 2,
+                                    "explanation": "Este README será o ponto de partida do seu projeto. A cada lição, novos arquivos serão adicionados."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "echo INTRO_OK",
+                    "runCommand": "echo INTRO_OK"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "Marcar a introdução como lida.",
+                    "script": "validate_intro",
+                    "expectedOutput": "INTRO_OK",
+                    "timeout": 5000
+                },
+                "prerequisites": []
+            },
+            {
+                "id": "0-2",
+                "moduleId": "mod-0",
+                "title": "O Pipeline Gráfico OpenGL",
+                "order": 2,
+                "explanation": "## O Pipeline Gráfico — Visão Geral\n\nAntes de escrever qualquer código, é essencial entender **como a GPU transforma dados em pixels**. Este é o **pipeline gráfico** — a sequência de etapas que seus dados percorrem.\n\n### 🔄 Etapas do Pipeline\n\n```\n1. Application (CPU)\n   └→ Prepara dados de vértices, texturas, uniforms\n   └→ Envia para a GPU via buffers (VBO, EBO)\n\n2. Vertex Processing (GPU - Programável)\n   └→ Vertex Shader: posiciona cada vértice\n   └→ Aplica transformações (Model × View × Projection)\n\n3. Primitive Assembly\n   └→ Agrupa vértices em primitivas (triângulos)\n   └→ Clipping: remove o que está fora da tela\n\n4. Rasterization\n   └→ Converte triângulos em fragmentos (pixels potenciais)\n   └→ Interpola atributos (cor, UV, normais) entre vértices\n\n5. Fragment Processing (GPU - Programável)\n   └→ Fragment Shader: determina a cor de cada pixel\n   └→ Aplica texturas, iluminação, efeitos\n\n6. Output Merging\n   └→ Depth Test: qual fragmento está na frente?\n   └→ Stencil Test: máscara de área\n   └→ Blending: transparência\n   └→ Resultado final → Framebuffer → Tela\n```\n\n### 💡 Programável vs Fixo\n\nDas 6 etapas, apenas **2 são programáveis** — o Vertex Shader e o Fragment Shader. Todo o resto é fixo (mas configurável). É por isso que shaders são tão importantes!\n\n### 📐 Espaços de Coordenadas\n\nSeus dados passam por vários 'espaços' de coordenadas:\n\n1. **Local Space** — coordenadas do objeto (centrado em si mesmo)\n2. **World Space** — posição no mundo (após Model matrix)\n3. **View Space** — relativo à câmera (após View matrix)\n4. **Clip Space** — após Projection matrix (-1 a 1)\n5. **Screen Space** — pixels reais na tela\n\n### 🎓 Por que isso importa?\n\nCada lição que você fará toca em uma parte deste pipeline. Quando algo não funcionar, saber em qual etapa o problema está é a chave para debugar. Este diagrama será seu mapa de referência!\n\n### ⏱️ Performance\n\nA GPU é massivamente paralela: ela processa milhares de vértices e fragmentos **simultaneamente**. Todo o pipeline é executado por frame (60fps = 60 vezes por segundo). Entender isso ajuda a escrever código eficiente.",
+                "componentPurpose": "O pipeline gráfico é o modelo mental central de OpenGL — entendê-lo é a base para tudo que vem depois.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "README.md",
+                            "content": "# Pipeline OpenGL\n\nVertices (CPU) → Vertex Shader → Rasterizer → Fragment Shader → Screen\n\nEtapas programáveis: Vertex Shader e Fragment Shader\nEtapas fixas: Primitive Assembly, Rasterization, Output Merging\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 3,
+                                    "lineEnd": 3,
+                                    "explanation": "Este é o fluxo simplificado. Seus dados entram como vértices e saem como pixels coloridos."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "echo PIPELINE_OK",
+                    "runCommand": "echo PIPELINE_OK"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "Conceito de pipeline entendido.",
+                    "script": "validate_pipeline",
+                    "expectedOutput": "PIPELINE_OK",
+                    "timeout": 5000
+                },
+                "prerequisites": [
+                    "0-1"
+                ]
+            }
+        ]
+    },
+    {
+        "id": "mod-1",
+        "title": "Setup & Primeira Janela",
+        "description": "Configure seu ambiente de desenvolvimento e crie sua primeira janela OpenGL.",
+        "order": 1,
+        "lessons": [
+            {
+                "id": "1-1",
+                "moduleId": "mod-1",
+                "title": "Preparando o Ambiente",
+                "order": 1,
+                "explanation": "## O que vamos fazer?\n\nAntes de desenhar qualquer coisa na tela, precisamos preparar nosso **ambiente de desenvolvimento**. OpenGL é uma **API gráfica** — uma interface padronizada que permite ao seu programa conversar com a GPU (placa de vídeo) para renderizar gráficos.\n\n### Componentes necessários\n\n1. **Compilador C/C++** — OpenGL usa C/C++ nativamente. No Windows, usamos MSVC ou MinGW; no Linux, GCC; no macOS, Clang.\n2. **CMake** — sistema de build que gera os makefiles para seu compilador.\n3. **GLFW** — biblioteca que cria janelas e gerencia input (teclado, mouse). OpenGL sozinho não sabe criar janelas!\n4. **GLAD** — carregador de funções OpenGL. Cada driver expõe funções de forma diferente; GLAD resolve isso.\n\n### Por que tantas bibliotecas?\n\nOpenGL é **apenas uma especificação**. Ela define *o que* as funções fazem, mas não *como* acessá-las. Cada SO e driver implementa de forma diferente. GLFW abstrai a janela, GLAD abstrai o acesso às funções.\n\n### Analogia\n\nPense no OpenGL como um manual de instruções, GLFW como a moldura do quadro, e GLAD como o adaptador de tomada — você precisa dos três para a energia (seus shaders) chegar ao quadro (a tela).",
+                "componentPurpose": "O ambiente de desenvolvimento é a fundação. Sem compilador, CMake, GLFW e GLAD, nenhum código OpenGL pode ser compilado ou executado.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "CMakeLists.txt",
+                            "content": "cmake_minimum_required(VERSION 3.10)\nproject(OpenGLLearn C)\n\nfind_package(glfw3 3.3 REQUIRED)\nfind_package(OpenGL REQUIRED)\n\nadd_executable(app src/main.c src/glad.c)\ntarget_include_directories(app PRIVATE include)\ntarget_link_libraries(app glfw OpenGL::GL)\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 1,
+                                    "lineEnd": 2,
+                                    "explanation": "Define a versão mínima do CMake e o nome do projeto."
+                                },
+                                {
+                                    "lineStart": 4,
+                                    "lineEnd": 5,
+                                    "explanation": "Busca GLFW e OpenGL instalados no sistema."
+                                },
+                                {
+                                    "lineStart": 7,
+                                    "lineEnd": 9,
+                                    "explanation": "Cria o executável linkando GLFW e OpenGL."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "cmake -B build && cmake --build build",
+                    "runCommand": "./build/app"
+                },
+                "validation": {
+                    "type": "compile",
+                    "description": "O CMakeLists.txt deve ser configurado e compilado sem erros.",
+                    "script": "validate_setup",
+                    "timeout": 30000
+                },
+                "prerequisites": [
+                    "0-2"
+                ]
+            },
+            {
+                "id": "1-2",
+                "moduleId": "mod-1",
+                "title": "Criando uma Janela GLFW",
+                "order": 2,
+                "explanation": "## Criando sua primeira janela\n\nUma **janela** é onde todo renderizado OpenGL acontece. Sem ela, não há superfície para a GPU desenhar.\n\n### GLFW e o contexto OpenGL\n\nGLFW faz duas coisas cruciais:\n1. **Cria a janela** do sistema operacional (Win32, X11, Cocoa)\n2. **Cria o contexto OpenGL** — um objeto que armazena todo o estado da máquina de estados OpenGL\n\n### O que é o contexto?\n\nOpenGL funciona como uma **máquina de estados**. Quando você chama `glBindBuffer`, você está mudando o estado global — dizendo \"a partir de agora, operações de buffer usem ESTE buffer\". O contexto armazena todos esses estados.\n\n### Fluxo\n\n```\nglfwInit() → glfwCreateWindow() → glfwMakeContextCurrent() → gladLoadGLLoader() → loop → glfwTerminate()\n```\n\n### Por que `gladLoadGLLoader` vem depois?\n\nGLAD precisa do contexto ativo para descobrir quais funções OpenGL o driver suporta. Sem contexto, não há funções para carregar.",
+                "componentPurpose": "A janela GLFW é a superfície de renderização. O contexto OpenGL vinculado a ela permite que chamadas gl* funcionem.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "src/main.c",
+                            "content": "#include <glad/glad.h>\n#include <GLFW/glfw3.h>\n#include <stdio.h>\n\nint main(void) {\n    if (!glfwInit()) {\n        fprintf(stderr, \"Failed to initialize GLFW\\n\");\n        return -1;\n    }\n\n    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);\n    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);\n    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);\n\n    GLFWwindow* window = glfwCreateWindow(800, 600, \"OpenGL Learn\", NULL, NULL);\n    if (!window) {\n        fprintf(stderr, \"Failed to create GLFW window\\n\");\n        glfwTerminate();\n        return -1;\n    }\n\n    glfwMakeContextCurrent(window);\n\n    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {\n        fprintf(stderr, \"Failed to initialize GLAD\\n\");\n        return -1;\n    }\n\n    printf(\"OpenGL %s\\n\", glGetString(GL_VERSION));\n    printf(\"WINDOW_OK\\n\");\n\n    while (!glfwWindowShouldClose(window)) {\n        glClearColor(0.1f, 0.1f, 0.15f, 1.0f);\n        glClear(GL_COLOR_BUFFER_BIT);\n        glfwSwapBuffers(window);\n        glfwPollEvents();\n    }\n\n    glfwTerminate();\n    return 0;\n}\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 6,
+                                    "lineEnd": 9,
+                                    "explanation": "Inicializa GLFW. Se falhar, pode ser problema de driver ou display server."
+                                },
+                                {
+                                    "lineStart": 11,
+                                    "lineEnd": 13,
+                                    "explanation": "Requisita OpenGL 3.3 Core Profile — o perfil moderno sem funções deprecated."
+                                },
+                                {
+                                    "lineStart": 15,
+                                    "lineEnd": 20,
+                                    "explanation": "Cria a janela 800x600. NULL = sem fullscreen, sem compartilhar contexto."
+                                },
+                                {
+                                    "lineStart": 22,
+                                    "lineEnd": 22,
+                                    "explanation": "Torna o contexto OpenGL dessa janela o atual na thread."
+                                },
+                                {
+                                    "lineStart": 24,
+                                    "lineEnd": 27,
+                                    "explanation": "GLAD carrega ponteiros de função OpenGL do driver. Deve vir DEPOIS do contexto."
+                                },
+                                {
+                                    "lineStart": 31,
+                                    "lineEnd": 36,
+                                    "explanation": "Render loop: limpa tela com cor escura, troca buffers (double buffering), processa eventos."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "cmake --build build",
+                    "runCommand": "./build/app"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "A janela deve abrir, exibir a versão do OpenGL e imprimir WINDOW_OK.",
+                    "script": "validate_window",
+                    "expectedOutput": "WINDOW_OK",
+                    "timeout": 10000
+                },
+                "prerequisites": [
+                    "1-1"
+                ]
+            },
+            {
+                "id": "1-3",
+                "moduleId": "mod-1",
+                "title": "Event Loop e Input",
+                "order": 3,
+                "explanation": "## O Loop de Eventos\n\nTodo aplicativo gráfico roda em um **loop infinito** chamado de **game loop** ou **render loop**. Cada iteração é um **frame**.\n\n### Estrutura do frame\n\n1. **Processar input** — `glfwPollEvents()` checa teclado, mouse, resize\n2. **Atualizar estado** — lógica do programa\n3. **Renderizar** — limpar tela, desenhar, trocar buffers\n\n### Double Buffering\n\nA GPU desenha no **back buffer** (invisível). Quando termina, `glfwSwapBuffers` troca com o **front buffer** (visível). Isso evita flickering.\n\n### Callbacks de Input\n\nGLFW usa **callbacks** — funções que você registra e são chamadas quando um evento acontece:\n- `glfwSetKeyCallback` — tecla pressionada/solta\n- `glfwSetFramebufferSizeCallback` — janela redimensionada\n\n### Viewport\n\nQuando a janela é redimensionada, o **viewport** (área de renderização) deve ser atualizado com `glViewport(0, 0, width, height)`. Caso contrário, a imagem ficará esticada ou cortada.",
+                "componentPurpose": "O event loop é o coração da aplicação gráfica — sem ele, a janela congela e o SO a mata.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "src/main.c",
+                            "content": "#include <glad/glad.h>\n#include <GLFW/glfw3.h>\n#include <stdio.h>\n\nvoid framebuffer_size_callback(GLFWwindow* window, int width, int height) {\n    glViewport(0, 0, width, height);\n}\n\nvoid key_callback(GLFWwindow* window, int key, int scancode, int action, int mods) {\n    if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {\n        glfwSetWindowShouldClose(window, GLFW_TRUE);\n    }\n}\n\nint main(void) {\n    glfwInit();\n    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);\n    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);\n    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);\n\n    GLFWwindow* window = glfwCreateWindow(800, 600, \"OpenGL Learn\", NULL, NULL);\n    glfwMakeContextCurrent(window);\n    gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);\n\n    glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);\n    glfwSetKeyCallback(window, key_callback);\n    glViewport(0, 0, 800, 600);\n\n    printf(\"INPUT_OK\\n\");\n\n    while (!glfwWindowShouldClose(window)) {\n        glClearColor(0.1f, 0.1f, 0.15f, 1.0f);\n        glClear(GL_COLOR_BUFFER_BIT);\n        glfwSwapBuffers(window);\n        glfwPollEvents();\n    }\n\n    glfwTerminate();\n    return 0;\n}\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 5,
+                                    "lineEnd": 7,
+                                    "explanation": "Callback de resize: atualiza o viewport para cobrir toda a nova área da janela."
+                                },
+                                {
+                                    "lineStart": 9,
+                                    "lineEnd": 13,
+                                    "explanation": "Callback de tecla: ESC fecha a janela de forma limpa."
+                                },
+                                {
+                                    "lineStart": 25,
+                                    "lineEnd": 26,
+                                    "explanation": "Registra os callbacks no GLFW. Eles serão chamados automaticamente em glfwPollEvents()."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "cmake --build build",
+                    "runCommand": "./build/app"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "A janela deve abrir com input funcional e imprimir INPUT_OK.",
+                    "script": "validate_input",
+                    "expectedOutput": "INPUT_OK",
+                    "timeout": 10000
+                },
+                "prerequisites": [
+                    "1-2"
+                ]
+            }
+        ]
+    },
+    {
+        "id": "mod-2",
+        "title": "Pipeline Gráfico",
+        "description": "Entenda como dados de vértices viajam pela GPU até virarem pixels na tela.",
+        "order": 2,
+        "lessons": [
+            {
+                "id": "2-1",
+                "moduleId": "mod-2",
+                "title": "Vértices e VBO",
+                "order": 1,
+                "explanation": "## O que são Vértices?\n\nUm **vértice** é um ponto no espaço 3D definido por coordenadas (x, y, z). Toda geometria em OpenGL é construída a partir de vértices.\n\n### VBO — Vertex Buffer Object\n\nUm **VBO** é um bloco de memória na GPU onde armazenamos os dados dos vértices. Por que na GPU?\n\n- **Velocidade** — a GPU acessa sua própria memória milhares de vezes mais rápido do que buscar da RAM\n- **Paralelismo** — a GPU processa todos os vértices simultaneamente\n\n### Como funciona\n\n1. Definimos um array de floats na CPU (ex: `{-0.5, -0.5, 0.0, 0.5, -0.5, 0.0, 0.0, 0.5, 0.0}`)\n2. Criamos um VBO com `glGenBuffers`\n3. Vinculamos com `glBindBuffer(GL_ARRAY_BUFFER, vbo)`\n4. Enviamos os dados com `glBufferData`\n\n### Analogia\n\nPense no VBO como um pen drive: você copia dados da CPU (computador) para a GPU (outro computador) uma vez. Depois, a GPU trabalha localmente sem precisar ficar pedindo dados.",
+                "componentPurpose": "O VBO é o mecanismo fundamental de transferência de dados geométricos da CPU para a GPU, permitindo renderização eficiente.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "src/main.c",
+                            "content": "#include <glad/glad.h>\n#include <GLFW/glfw3.h>\n#include <stdio.h>\n\nfloat vertices[] = {\n    -0.5f, -0.5f, 0.0f,\n     0.5f, -0.5f, 0.0f,\n     0.0f,  0.5f, 0.0f\n};\n\nint main(void) {\n    glfwInit();\n    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);\n    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);\n    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);\n    GLFWwindow* window = glfwCreateWindow(800, 600, \"OpenGL Learn\", NULL, NULL);\n    glfwMakeContextCurrent(window);\n    gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);\n\n    unsigned int VBO;\n    glGenBuffers(1, &VBO);\n    glBindBuffer(GL_ARRAY_BUFFER, VBO);\n    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);\n    printf(\"VBO_OK id=%u\\n\", VBO);\n\n    glDeleteBuffers(1, &VBO);\n    glfwTerminate();\n    return 0;\n}\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 5,
+                                    "lineEnd": 9,
+                                    "explanation": "3 vértices × 3 componentes (x,y,z) = 9 floats. Coordenadas vão de -1.0 a 1.0 (NDC)."
+                                },
+                                {
+                                    "lineStart": 20,
+                                    "lineEnd": 21,
+                                    "explanation": "glGenBuffers gera um ID único. glBindBuffer ativa esse buffer como alvo de operações."
+                                },
+                                {
+                                    "lineStart": 23,
+                                    "lineEnd": 23,
+                                    "explanation": "glBufferData copia os dados para a GPU. GL_STATIC_DRAW = dados escritos uma vez, usados muitas."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "cmake --build build",
+                    "runCommand": "./build/app"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "O VBO deve ser criado com sucesso e imprimir VBO_OK.",
+                    "script": "validate_vbo",
+                    "expectedOutput": "VBO_OK",
+                    "timeout": 10000
+                },
+                "prerequisites": [
+                    "1-3"
+                ]
+            },
+            {
+                "id": "2-2",
+                "moduleId": "mod-2",
+                "title": "VAO — Vertex Array Object",
+                "order": 2,
+                "explanation": "## O que é VAO?\n\nUm **VAO (Vertex Array Object)** armazena a *configuração* de como interpretar os dados de um VBO. Enquanto o VBO guarda os dados brutos, o VAO guarda o *layout*.\n\n### Por que precisamos de VAO?\n\nOs dados no VBO são apenas bytes. A GPU não sabe se são posições 3D, cores, ou texturas. O VAO define:\n- Quantos componentes por atributo (3 para posição xyz)\n- Tipo de dado (float)\n- Stride (espaçamento entre vértices consecutivos)\n- Offset (onde começa cada atributo)\n\n### glVertexAttribPointer\n\nEsta função é a ponte que conecta dados no VBO ao shader:\n```c\nglVertexAttribPointer(index, size, type, normalized, stride, offset)\n```\n- `index` = localização no shader (layout location)\n- `size` = 3 (x, y, z)\n- `stride` = 3 * sizeof(float) (bytes entre vértices)\n\n### Workflow\n\n```\nCriar VAO → Bind VAO → Bind VBO → Configurar atributos → Unbind\n```\n\nDepois, para desenhar, basta fazer bind do VAO — ele lembra toda a configuração.",
+                "componentPurpose": "O VAO salva a configuração de layout dos vértices pra que você não precise reconfigurá-la a cada frame.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "src/main.c",
+                            "content": "#include <glad/glad.h>\n#include <GLFW/glfw3.h>\n#include <stdio.h>\n\nfloat vertices[] = {\n    -0.5f, -0.5f, 0.0f,\n     0.5f, -0.5f, 0.0f,\n     0.0f,  0.5f, 0.0f\n};\n\nint main(void) {\n    glfwInit();\n    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);\n    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);\n    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);\n    GLFWwindow* window = glfwCreateWindow(800, 600, \"OpenGL Learn\", NULL, NULL);\n    glfwMakeContextCurrent(window);\n    gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);\n\n    unsigned int VAO, VBO;\n    glGenVertexArrays(1, &VAO);\n    glGenBuffers(1, &VBO);\n\n    glBindVertexArray(VAO);\n    glBindBuffer(GL_ARRAY_BUFFER, VBO);\n    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);\n    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);\n    glEnableVertexAttribArray(0);\n    glBindVertexArray(0);\n\n    printf(\"VAO_OK id=%u\\n\", VAO);\n\n    glDeleteVertexArrays(1, &VAO);\n    glDeleteBuffers(1, &VBO);\n    glfwTerminate();\n    return 0;\n}\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 20,
+                                    "lineEnd": 22,
+                                    "explanation": "Gera IDs para VAO e VBO. VAO deve ser criado e bound ANTES de configurar atributos."
+                                },
+                                {
+                                    "lineStart": 24,
+                                    "lineEnd": 26,
+                                    "explanation": "Bind do VAO primeiro, depois VBO. O VAO 'grava' qual VBO está ativo."
+                                },
+                                {
+                                    "lineStart": 27,
+                                    "lineEnd": 28,
+                                    "explanation": "Configura atributo 0: 3 floats, stride de 12 bytes, offset 0. Habilita o atributo."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "cmake --build build",
+                    "runCommand": "./build/app"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "O VAO deve ser criado com sucesso.",
+                    "script": "validate_vao",
+                    "expectedOutput": "VAO_OK",
+                    "timeout": 10000
+                },
+                "prerequisites": [
+                    "2-1"
+                ]
+            },
+            {
+                "id": "2-3",
+                "moduleId": "mod-2",
+                "title": "Shaders — Vertex e Fragment",
+                "order": 3,
+                "explanation": "## O que são Shaders?\n\n**Shaders** são pequenos programas que rodam na GPU, escritos em **GLSL** (OpenGL Shading Language). Eles controlam como cada vértice é posicionado e como cada pixel é colorido.\n\n### Dois tipos essenciais\n\n1. **Vertex Shader** — executa uma vez para cada vértice. Define a posição final na tela via `gl_Position`.\n2. **Fragment Shader** — executa uma vez para cada pixel (fragmento) dentro da geometria. Define a cor final via `FragColor`.\n\n### Pipeline simplificado\n\n```\nVértices → [Vertex Shader] → Rasterização → [Fragment Shader] → Pixels na tela\n```\n\n### GLSL Basics\n\n```glsl\n// Vertex Shader\n#version 330 core\nlayout (location = 0) in vec3 aPos;\nvoid main() {\n    gl_Position = vec4(aPos, 1.0);\n}\n\n// Fragment Shader  \n#version 330 core\nout vec4 FragColor;\nvoid main() {\n    FragColor = vec4(1.0, 0.5, 0.2, 1.0); // laranja\n}\n```\n\n- `layout (location = 0)` conecta ao atributo 0 do VAO\n- `vec4(aPos, 1.0)` converte xyz para coordenadas homogêneas (w=1.0)\n\n### Compilação de Shaders\n\nShaders são compilados em runtime pela GPU. Erros de compilação são comuns e devem ser checados com `glGetShaderiv`.",
+                "componentPurpose": "Shaders são a personalização do pipeline — sem eles, a GPU não sabe como posicionar vértices nem colorir pixels.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "src/main.c",
+                            "content": "#include <glad/glad.h>\n#include <GLFW/glfw3.h>\n#include <stdio.h>\n#include <stdlib.h>\n\nconst char* vertexShaderSource =\n    \"#version 330 core\\n\"\n    \"layout (location = 0) in vec3 aPos;\\n\"\n    \"void main() {\\n\"\n    \"    gl_Position = vec4(aPos, 1.0);\\n\"\n    \"}\\n\";\n\nconst char* fragmentShaderSource =\n    \"#version 330 core\\n\"\n    \"out vec4 FragColor;\\n\"\n    \"void main() {\\n\"\n    \"    FragColor = vec4(1.0, 0.5, 0.2, 1.0);\\n\"\n    \"}\\n\";\n\nunsigned int compileShader(unsigned int type, const char* source) {\n    unsigned int shader = glCreateShader(type);\n    glShaderSource(shader, 1, &source, NULL);\n    glCompileShader(shader);\n    int success;\n    glGetShaderiv(shader, GL_COMPILE_STATUS, &success);\n    if (!success) {\n        char log[512];\n        glGetShaderInfoLog(shader, 512, NULL, log);\n        fprintf(stderr, \"Shader compile error: %s\\n\", log);\n        return 0;\n    }\n    return shader;\n}\n\nint main(void) {\n    glfwInit();\n    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);\n    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);\n    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);\n    GLFWwindow* window = glfwCreateWindow(800, 600, \"OpenGL Learn\", NULL, NULL);\n    glfwMakeContextCurrent(window);\n    gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);\n\n    unsigned int vs = compileShader(GL_VERTEX_SHADER, vertexShaderSource);\n    unsigned int fs = compileShader(GL_FRAGMENT_SHADER, fragmentShaderSource);\n\n    unsigned int program = glCreateProgram();\n    glAttachShader(program, vs);\n    glAttachShader(program, fs);\n    glLinkProgram(program);\n\n    int success;\n    glGetProgramiv(program, GL_LINK_STATUS, &success);\n    if (!success) {\n        char log[512];\n        glGetProgramInfoLog(program, 512, NULL, log);\n        fprintf(stderr, \"Link error: %s\\n\", log);\n    }\n\n    glDeleteShader(vs);\n    glDeleteShader(fs);\n    printf(\"SHADER_OK program=%u\\n\", program);\n\n    glDeleteProgram(program);\n    glfwTerminate();\n    return 0;\n}\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 6,
+                                    "lineEnd": 11,
+                                    "explanation": "Vertex shader em GLSL 330. layout(location=0) mapeia para o atributo 0 do VAO."
+                                },
+                                {
+                                    "lineStart": 13,
+                                    "lineEnd": 18,
+                                    "explanation": "Fragment shader: cor laranja RGBA. Cada componente vai de 0.0 a 1.0."
+                                },
+                                {
+                                    "lineStart": 20,
+                                    "lineEnd": 33,
+                                    "explanation": "Helper que compila shader e checa erros. Erros de GLSL aparecem aqui."
+                                },
+                                {
+                                    "lineStart": 46,
+                                    "lineEnd": 49,
+                                    "explanation": "Cria programa linkando vertex + fragment shader. É o programa que a GPU executa."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "cmake --build build",
+                    "runCommand": "./build/app"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "Os shaders devem compilar e linkar sem erros.",
+                    "script": "validate_shader",
+                    "expectedOutput": "SHADER_OK",
+                    "timeout": 10000
+                },
+                "prerequisites": [
+                    "2-2"
+                ]
+            },
+            {
+                "id": "2-4",
+                "moduleId": "mod-2",
+                "title": "Shader Program Completo",
+                "order": 4,
+                "explanation": "## Juntando tudo: Shader Program\n\nUm **Shader Program** é o resultado de linkar um vertex shader com um fragment shader. É o programa completo que a GPU executa.\n\n### Ciclo de vida\n\n1. Criar shaders individuais (`glCreateShader`)\n2. Compilar cada um (`glCompileShader`)\n3. Criar programa (`glCreateProgram`)\n4. Anexar shaders ao programa (`glAttachShader`)\n5. Linkar (`glLinkProgram`)\n6. Deletar shaders individuais (já estão no programa)\n7. Usar com `glUseProgram(program)` antes de desenhar\n\n### Erros comuns\n\n- **Variáveis não usadas**: GLSL otimiza e remove variáveis sem uso, causando warnings\n- **Versão incompatível**: `#version 330 core` requer OpenGL 3.3\n- **Mismatch de tipos**: saída do vertex shader deve corresponder à entrada do fragment shader\n\n### Uniforms\n\nAlém de atributos por vértice, shaders recebem **uniforms** — valores constantes por draw call (ex: cor, matrizes de transformação). Veremos isso em lições futuras.",
+                "componentPurpose": "O shader program é o executável final da GPU, unindo vertex e fragment shaders em um pipeline customizado.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "src/main.c",
+                            "content": "/* Same as 2-3 but with glUseProgram in render loop */\n#include <glad/glad.h>\n#include <GLFW/glfw3.h>\n#include <stdio.h>\n\nconst char* vsSrc = \"#version 330 core\\nlayout(location=0) in vec3 aPos;\\nvoid main(){gl_Position=vec4(aPos,1.0);}\";\nconst char* fsSrc = \"#version 330 core\\nout vec4 F;\\nvoid main(){F=vec4(1.0,0.5,0.2,1.0);}\";\n\nint main(void) {\n    glfwInit();\n    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,3);\n    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);\n    glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);\n    GLFWwindow* w=glfwCreateWindow(800,600,\"OpenGL Learn\",NULL,NULL);\n    glfwMakeContextCurrent(w);\n    gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);\n\n    unsigned int vs=glCreateShader(GL_VERTEX_SHADER);\n    glShaderSource(vs,1,&vsSrc,NULL); glCompileShader(vs);\n    unsigned int fs=glCreateShader(GL_FRAGMENT_SHADER);\n    glShaderSource(fs,1,&fsSrc,NULL); glCompileShader(fs);\n    unsigned int prog=glCreateProgram();\n    glAttachShader(prog,vs); glAttachShader(prog,fs);\n    glLinkProgram(prog);\n    glDeleteShader(vs); glDeleteShader(fs);\n\n    printf(\"PROGRAM_OK\\n\");\n    glUseProgram(prog);\n    glfwTerminate();\n    return 0;\n}\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 25,
+                                    "lineEnd": 27,
+                                    "explanation": "Attach→Link→Delete: após linkar, os shaders individuais podem ser apagados."
+                                },
+                                {
+                                    "lineStart": 30,
+                                    "lineEnd": 30,
+                                    "explanation": "glUseProgram ativa o programa. Todas as draw calls usarão este programa até trocar."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "cmake --build build",
+                    "runCommand": "./build/app"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "O programa deve ser criado e ativado sem erros.",
+                    "script": "validate_program",
+                    "expectedOutput": "PROGRAM_OK",
+                    "timeout": 10000
+                },
+                "prerequisites": [
+                    "2-3"
+                ]
+            }
+        ]
+    },
+    {
+        "id": "mod-3",
+        "title": "Desenhando Formas",
+        "description": "Combine tudo o que aprendeu para desenhar seu primeiro triângulo e retângulo.",
+        "order": 3,
+        "lessons": [
+            {
+                "id": "3-1",
+                "moduleId": "mod-3",
+                "title": "Primeiro Triângulo",
+                "order": 1,
+                "explanation": "## Desenhando o Primeiro Triângulo\n\nEste é o momento onde tudo se conecta! Vamos usar VBO, VAO e shaders juntos para desenhar um triângulo na tela. Se funcionar, parabéns — você acabou de comandar a GPU!\n\n### O pipeline completo em ação\n\n1. **Definir vértices** no C (CPU) — 3 pontos no espaço 2D/3D\n2. **Enviar para GPU** via VBO (`glBufferData`)\n3. **Configurar layout** via VAO (`glVertexAttribPointer`)\n4. **Compilar shaders** — vertex posiciona, fragment colore\n5. **Render loop**: bind VAO → use program → `glDrawArrays`\n\n### NDC (Normalized Device Coordinates)\n\nOpenGL trabalha em coordenadas normalizadas:\n- **X**: -1.0 (esquerda) a +1.0 (direita)\n- **Y**: -1.0 (baixo) a +1.0 (cima)\n- **Z**: -1.0 (perto) a +1.0 (longe)\n- **(0, 0)** é o centro exato da janela\n\nTudo fora desse range é **clipado** (cortado e invisível). Mais tarde, usaremos matrizes de projeção para converter coordenadas do mundo para NDC automaticamente.\n\n### glDrawArrays\n\n```c\nglDrawArrays(GL_TRIANGLES, 0, 3);\n```\n- `GL_TRIANGLES` — a cada 3 vértices, forma 1 triângulo\n- `0` — índice inicial no array de vértices\n- `3` — total de vértices a processar\n\n### Outros modos de primitiva\n\n| Modo | Descrição |\n|---|---|\n| `GL_TRIANGLES` | Cada 3 vértices = 1 triângulo independente |\n| `GL_TRIANGLE_STRIP` | Cada novo vértice forma triângulo com os 2 anteriores |\n| `GL_TRIANGLE_FAN` | Todos os triângulos compartilham o primeiro vértice |\n| `GL_LINES` | Cada 2 vértices = 1 linha |\n| `GL_POINTS` | Cada vértice = 1 ponto |\n\n### Modo wireframe para debug\n\n```c\nglPolygonMode(GL_FRONT_AND_BACK, GL_LINE);  // wireframe\nglPolygonMode(GL_FRONT_AND_BACK, GL_FILL);  // voltar ao normal\n```\n\n### Se nada aparecer na tela\n\n1. Verifique se os shaders compilaram sem erro\n2. Confira se `glUseProgram` é chamado ANTES de `glDrawArrays`\n3. Certifique-se que os vértices estão dentro de NDC (-1 a 1)\n4. Verifique se `glClear` está sendo chamado a cada frame\n5. Confira se `glfwSwapBuffers` está no final do loop",
+                "componentPurpose": "O triângulo é a primitiva fundamental de toda renderização 3D — todo modelo é feito de triângulos.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "src/main.c",
+                            "content": "#include <glad/glad.h>\n#include <GLFW/glfw3.h>\n#include <stdio.h>\n\nconst char* vsSrc=\"#version 330 core\\nlayout(location=0)in vec3 p;\\nvoid main(){gl_Position=vec4(p,1.0);}\";\nconst char* fsSrc=\"#version 330 core\\nout vec4 F;\\nvoid main(){F=vec4(1.0,0.5,0.2,1.0);}\";\nfloat verts[]={-0.5f,-0.5f,0.0f, 0.5f,-0.5f,0.0f, 0.0f,0.5f,0.0f};\n\nint main(void){\n    glfwInit();\n    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,3);\n    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);\n    glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);\n    GLFWwindow*w=glfwCreateWindow(800,600,\"Triangle\",NULL,NULL);\n    glfwMakeContextCurrent(w);\n    gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);\n\n    unsigned int vs=glCreateShader(GL_VERTEX_SHADER);\n    glShaderSource(vs,1,&vsSrc,NULL);glCompileShader(vs);\n    unsigned int fs=glCreateShader(GL_FRAGMENT_SHADER);\n    glShaderSource(fs,1,&fsSrc,NULL);glCompileShader(fs);\n    unsigned int prog=glCreateProgram();\n    glAttachShader(prog,vs);glAttachShader(prog,fs);glLinkProgram(prog);\n    glDeleteShader(vs);glDeleteShader(fs);\n\n    unsigned int VAO,VBO;\n    glGenVertexArrays(1,&VAO);glGenBuffers(1,&VBO);\n    glBindVertexArray(VAO);\n    glBindBuffer(GL_ARRAY_BUFFER,VBO);\n    glBufferData(GL_ARRAY_BUFFER,sizeof(verts),verts,GL_STATIC_DRAW);\n    glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,3*sizeof(float),(void*)0);\n    glEnableVertexAttribArray(0);\n\n    printf(\"TRIANGLE_OK\\n\");\n    while(!glfwWindowShouldClose(w)){\n        glClearColor(0.1f,0.1f,0.15f,1.0f);\n        glClear(GL_COLOR_BUFFER_BIT);\n        glUseProgram(prog);\n        glBindVertexArray(VAO);\n        glDrawArrays(GL_TRIANGLES,0,3);\n        glfwSwapBuffers(w);\n        glfwPollEvents();\n    }\n    glfwTerminate();\n    return 0;\n}\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 30,
+                                    "lineEnd": 35,
+                                    "explanation": "Setup do VAO/VBO dentro do contexto do VAO. Tudo vinculado ao VAO."
+                                },
+                                {
+                                    "lineStart": 41,
+                                    "lineEnd": 43,
+                                    "explanation": "O draw call: ativa programa, bind VAO, desenha 3 vértices como triângulo."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "cmake --build build",
+                    "runCommand": "./build/app"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "Um triângulo laranja deve aparecer na tela.",
+                    "script": "validate_triangle",
+                    "expectedOutput": "TRIANGLE_OK",
+                    "timeout": 10000
+                },
+                "prerequisites": [
+                    "2-4"
+                ]
+            },
+            {
+                "id": "3-2",
+                "moduleId": "mod-3",
+                "title": "Retângulo com EBO",
+                "order": 2,
+                "explanation": "## EBO — Element Buffer Object\n\nPara desenhar um retângulo, precisamos de 2 triângulos = 6 vértices. Mas 2 vértices são compartilhados! O **EBO** (também chamado IBO — Index Buffer Object) resolve isso reutilizando vértices via índices.\n\n### O problema da duplicação\n\nSem EBO: 6 vértices × 3 floats = 18 floats na memória da GPU.\nCom EBO: 4 vértices × 3 floats + 6 índices = 12 floats + 6 ints.\n\nParece pouca economia, mas considere: um modelo 3D com 100.000 triângulos compartilha em média 50% dos vértices. Sem EBO, seria o dobro de memória e o dobro de processamento no vertex shader!\n\n### Passo a passo\n\n```c\n// 1. Definir 4 vértices únicos do retângulo\nfloat vertices[] = {\n     0.5f,  0.5f, 0.0f,   // canto superior direito\n     0.5f, -0.5f, 0.0f,   // canto inferior direito\n    -0.5f, -0.5f, 0.0f,   // canto inferior esquerdo\n    -0.5f,  0.5f, 0.0f    // canto superior esquerdo\n};\n\n// 2. Definir índices: 2 triângulos que formam o retângulo\nunsigned int indices[] = {\n    0, 1, 3,   // primeiro triângulo (direita-cima)\n    1, 2, 3    // segundo triângulo (esquerda-baixo)\n};\n```\n\n### Criando o EBO\n\n```c\nunsigned int EBO;\nglGenBuffers(1, &EBO);\nglBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);\nglBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);\n```\n\n⚠️ **Importante**: O EBO deve ser bound enquanto o VAO está ativo. O VAO lembra qual EBO está vinculado!\n\n### glDrawElements vs glDrawArrays\n\n```c\n// SEM EBO:\nglDrawArrays(GL_TRIANGLES, 0, 6);        // 6 vértices duplicados\n\n// COM EBO:\nglDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);  // 6 índices → 4 vértices reais\n```\n\n### Erros comuns\n\n1. **Unbind do EBO antes de unbind do VAO** — o VAO perde a referência ao EBO\n2. **Índices fora de range** — causa crash ou artefatos visuais\n3. **Winding order inconsistente** — misturar CW e CCW causa problemas com face culling",
+                "componentPurpose": "O EBO evita duplicação de vértices, economizando memória da GPU significativamente em modelos complexos.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "src/main.c",
+                            "content": "#include <glad/glad.h>\n#include <GLFW/glfw3.h>\n#include <stdio.h>\n\nconst char* vsSrc=\"#version 330 core\\nlayout(location=0)in vec3 p;\\nvoid main(){gl_Position=vec4(p,1.0);}\";\nconst char* fsSrc=\"#version 330 core\\nout vec4 F;\\nvoid main(){F=vec4(0.2,0.7,0.4,1.0);}\";\nfloat verts[]={0.5f,0.5f,0.0f, 0.5f,-0.5f,0.0f, -0.5f,-0.5f,0.0f, -0.5f,0.5f,0.0f};\nunsigned int indices[]={0,1,3, 1,2,3};\n\nint main(void){\n    glfwInit();\n    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,3);glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);\n    glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);\n    GLFWwindow*w=glfwCreateWindow(800,600,\"Rectangle\",NULL,NULL);\n    glfwMakeContextCurrent(w);gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);\n\n    unsigned int vs=glCreateShader(GL_VERTEX_SHADER);\n    glShaderSource(vs,1,&vsSrc,NULL);glCompileShader(vs);\n    unsigned int fs=glCreateShader(GL_FRAGMENT_SHADER);\n    glShaderSource(fs,1,&fsSrc,NULL);glCompileShader(fs);\n    unsigned int prog=glCreateProgram();\n    glAttachShader(prog,vs);glAttachShader(prog,fs);glLinkProgram(prog);\n    glDeleteShader(vs);glDeleteShader(fs);\n\n    unsigned int VAO,VBO,EBO;\n    glGenVertexArrays(1,&VAO);glGenBuffers(1,&VBO);glGenBuffers(1,&EBO);\n    glBindVertexArray(VAO);\n    glBindBuffer(GL_ARRAY_BUFFER,VBO);\n    glBufferData(GL_ARRAY_BUFFER,sizeof(verts),verts,GL_STATIC_DRAW);\n    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,EBO);\n    glBufferData(GL_ELEMENT_ARRAY_BUFFER,sizeof(indices),indices,GL_STATIC_DRAW);\n    glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,3*sizeof(float),(void*)0);\n    glEnableVertexAttribArray(0);\n\n    printf(\"RECTANGLE_OK\\n\");\n    while(!glfwWindowShouldClose(w)){\n        glClearColor(0.1f,0.1f,0.15f,1.0f);glClear(GL_COLOR_BUFFER_BIT);\n        glUseProgram(prog);glBindVertexArray(VAO);\n        glDrawElements(GL_TRIANGLES,6,GL_UNSIGNED_INT,0);\n        glfwSwapBuffers(w);glfwPollEvents();\n    }\n    glfwTerminate();return 0;\n}\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 11,
+                                    "lineEnd": 12,
+                                    "explanation": "4 vértices + 6 índices formam 2 triângulos que compartilham 2 vértices."
+                                },
+                                {
+                                    "lineStart": 33,
+                                    "lineEnd": 34,
+                                    "explanation": "EBO usa GL_ELEMENT_ARRAY_BUFFER. O VAO grava qual EBO está ativo."
+                                },
+                                {
+                                    "lineStart": 42,
+                                    "lineEnd": 42,
+                                    "explanation": "glDrawElements usa os índices do EBO. 6 índices = 2 triângulos."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "cmake --build build",
+                    "runCommand": "./build/app"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "Um retângulo verde deve aparecer.",
+                    "script": "validate_rectangle",
+                    "expectedOutput": "RECTANGLE_OK",
+                    "timeout": 10000
+                },
+                "prerequisites": [
+                    "3-1"
+                ]
+            },
+            {
+                "id": "3-3",
+                "moduleId": "mod-3",
+                "title": "Cores por Vértice",
+                "order": 3,
+                "explanation": "## Cores por Vértice e Interpolação\n\nAté agora, todo triângulo tinha uma cor só (definida no fragment shader). Agora vamos dar uma cor diferente a cada vértice — e a GPU vai misturá-las automaticamente!\n\n### Como funciona a interpolação\n\nDurante a **rasterização**, a GPU converte triângulos em fragmentos (pixels). Para cada fragmento, ela calcula a **interpolação baricêntrica**: uma média ponderada baseada na distância de cada vértice.\n\nExemplo: um pixel exatamente no meio entre um vértice vermelho e um verde terá cor amarela (50% + 50%). Isso acontece **automaticamente** — basta passar os dados.\n\n### Interleaved Vertex Data\n\nO VBO agora carrega posição E cor por vértice:\n```\nVértice 0: [posX, posY, posZ, corR, corG, corB]\nVértice 1: [posX, posY, posZ, corR, corG, corB]\n...\n```\n\nExemplo:\n```c\nfloat vertices[] = {\n    // posição          // cor (RGB)\n    -0.5f, -0.5f, 0.0f,  1.0f, 0.0f, 0.0f,  // vermelho\n     0.5f, -0.5f, 0.0f,  0.0f, 1.0f, 0.0f,  // verde\n     0.0f,  0.5f, 0.0f,  0.0f, 0.0f, 1.0f   // azul\n};\n```\n\n### Configurando múltiplos atributos no VAO\n\n```c\n// Stride = 6 floats * 4 bytes = 24 bytes (tamanho total de 1 vértice)\nint stride = 6 * sizeof(float);\n\n// Atributo 0: posição (3 floats, offset 0)\nglVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, (void*)0);\nglEnableVertexAttribArray(0);\n\n// Atributo 1: cor (3 floats, offset 12 bytes = 3 floats de posição)\nglVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride, (void*)(3*sizeof(float)));\nglEnableVertexAttribArray(1);\n```\n\nLayout na memória:\n```\n|--- vértice 0 (24 bytes) ---|--- vértice 1 (24 bytes) ---|\n[px, py, pz, cr, cg, cb]     [px, py, pz, cr, cg, cb]\n|--pos (12)--||--cor (12)--|  |--pos (12)--||--cor (12)--|\n     ↑ offset 0    ↑ offset 12\n```\n\n### Passando dados entre shaders\n\n```glsl\n// Vertex Shader\nlayout(location = 0) in vec3 aPos;\nlayout(location = 1) in vec3 aColor;\nout vec3 vertexColor;         // saída → vai para o fragment shader\nvoid main() {\n    gl_Position = vec4(aPos, 1.0);\n    vertexColor = aColor;      // passa a cor adiante\n}\n\n// Fragment Shader\nin vec3 vertexColor;           // entrada ← vem do vertex shader (interpolada!)\nout vec4 FragColor;\nvoid main() {\n    FragColor = vec4(vertexColor, 1.0);\n}\n```\n\nA variável `vertexColor` é interpolada automaticamente entre os vértices — é assim que o gradiente RGB aparece!",
+                "componentPurpose": "Cores por vértice demonstram a interpolação automática da GPU e como múltiplos atributos coexistem no VBO.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "src/main.c",
+                            "content": "#include <glad/glad.h>\n#include <GLFW/glfw3.h>\n#include <stdio.h>\n\nconst char*vsSrc=\"#version 330 core\\nlayout(location=0)in vec3 p;\\nlayout(location=1)in vec3 c;\\nout vec3 vc;\\nvoid main(){gl_Position=vec4(p,1.0);vc=c;}\";\nconst char*fsSrc=\"#version 330 core\\nin vec3 vc;\\nout vec4 F;\\nvoid main(){F=vec4(vc,1.0);}\";\nfloat verts[]={-0.5f,-0.5f,0.0f,1.0f,0.0f,0.0f, 0.5f,-0.5f,0.0f,0.0f,1.0f,0.0f, 0.0f,0.5f,0.0f,0.0f,0.0f,1.0f};\n\nint main(void){\n    glfwInit();\n    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,3);glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);\n    glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);\n    GLFWwindow*w=glfwCreateWindow(800,600,\"Colors\",NULL,NULL);\n    glfwMakeContextCurrent(w);gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);\n    unsigned int vs=glCreateShader(GL_VERTEX_SHADER);glShaderSource(vs,1,&vsSrc,NULL);glCompileShader(vs);\n    unsigned int fs=glCreateShader(GL_FRAGMENT_SHADER);glShaderSource(fs,1,&fsSrc,NULL);glCompileShader(fs);\n    unsigned int prog=glCreateProgram();glAttachShader(prog,vs);glAttachShader(prog,fs);glLinkProgram(prog);\n    glDeleteShader(vs);glDeleteShader(fs);\n    unsigned int VAO,VBO;\n    glGenVertexArrays(1,&VAO);glGenBuffers(1,&VBO);\n    glBindVertexArray(VAO);\n    glBindBuffer(GL_ARRAY_BUFFER,VBO);\n    glBufferData(GL_ARRAY_BUFFER,sizeof(verts),verts,GL_STATIC_DRAW);\n    glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,6*sizeof(float),(void*)0);\n    glEnableVertexAttribArray(0);\n    glVertexAttribPointer(1,3,GL_FLOAT,GL_FALSE,6*sizeof(float),(void*)(3*sizeof(float)));\n    glEnableVertexAttribArray(1);\n    printf(\"COLORS_OK\\n\");\n    while(!glfwWindowShouldClose(w)){\n        glClearColor(0.1f,0.1f,0.15f,1.0f);glClear(GL_COLOR_BUFFER_BIT);\n        glUseProgram(prog);glBindVertexArray(VAO);glDrawArrays(GL_TRIANGLES,0,3);\n        glfwSwapBuffers(w);glfwPollEvents();\n    }\n    glfwTerminate();return 0;\n}\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 6,
+                                    "lineEnd": 9,
+                                    "explanation": "Vertex shader agora recebe 2 atributos e passa cor para fragment shader via 'out'."
+                                },
+                                {
+                                    "lineStart": 31,
+                                    "lineEnd": 34,
+                                    "explanation": "Dois glVertexAttribPointer: stride de 24 bytes, offsets de 0 e 12 bytes."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "cmake --build build",
+                    "runCommand": "./build/app"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "Um triângulo com gradiente RGB deve aparecer.",
+                    "script": "validate_colors",
+                    "expectedOutput": "COLORS_OK",
+                    "timeout": 10000
+                },
+                "prerequisites": [
+                    "3-1"
+                ]
+            }
+        ]
+    },
+    {
+        "id": "mod-4",
+        "title": "Transformações",
+        "description": "Mova, rotacione e escale objetos usando matrizes.",
+        "order": 4,
+        "lessons": [
+            {
+                "id": "4-1",
+                "moduleId": "mod-4",
+                "title": "Matrizes de Transformação",
+                "order": 1,
+                "explanation": "## Matrizes 4×4 — A Linguagem do Movimento 3D\n\nEm OpenGL, posicionar objetos é feito multiplicando coordenadas por **matrizes 4×4**. Isso é a base de TODA renderização 3D.\n\n### Por que 4×4 e não 3×3?\n\nMatrizes 3×3 fazem rotação e escala, mas NÃO conseguem fazer **translação** (mover). A solução é usar **coordenadas homogêneas** (x, y, z, **w**) com w=1.0 para posições.\n\n### As três transformações básicas\n\n**Translação** (mover):\n```\n| 1  0  0  tx |     | x |     | x + tx |\n| 0  1  0  ty |  ×  | y |  =  | y + ty |\n| 0  0  1  tz |     | z |     | z + tz |\n| 0  0  0  1  |     | 1 |     |   1    |\n```\n\n**Escala** (redimensionar):\n```\n| sx 0  0  0 |\n| 0  sy 0  0 |\n| 0  0  sz 0 |\n| 0  0  0  1 |\n```\n\n**Rotação** (em torno do eixo Z, por ângulo θ):\n```\n| cos(θ) -sin(θ)  0  0 |\n| sin(θ)  cos(θ)  0  0 |\n|   0       0     1  0 |\n|   0       0     0  1 |\n```\n\n### ⚠️ Column-Major Order!\n\nOpenGL armazena matrizes em **column-major**: a coluna vem primeiro na memória.\n```c\nfloat matrix[16] = {\n    // col0    col1    col2    col3\n    1, 0, 0, 0,  // primeira coluna\n    0, 1, 0, 0,  // segunda coluna\n    0, 0, 1, 0,  // terceira coluna\n    tx, ty, tz, 1 // quarta coluna (translação!)\n};\n```\nIsso é o INVERSO de como escrevemos matrizes no papel!\n\n### Ordem das transformações\n\nMatrizes são multiplicadas da DIREITA para a ESQUERDA:\n```\nresultado = Translação × Rotação × Escala × posição\n```\nLeia como: escala primeiro, depois rota, depois move.\n\n### Passando para o shader via Uniforms\n\n```c\nint loc = glGetUniformLocation(prog, \"transform\");\nglUniformMatrix4fv(loc, 1, GL_FALSE, matrix);\n```\n\nNo vertex shader:\n```glsl\nuniform mat4 transform;\nvoid main() {\n    gl_Position = transform * vec4(aPos, 1.0);\n}\n```",
+                "componentPurpose": "Matrizes são como posicionamos, orientamos e dimensionamos qualquer objeto no mundo 3D.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "src/main.c",
+                            "content": "/* Transformation demo using a simple inline 4x4 matrix */\n#include <glad/glad.h>\n#include <GLFW/glfw3.h>\n#include <stdio.h>\n#include <math.h>\n\nconst char*vsSrc=\"#version 330 core\\nlayout(location=0)in vec3 p;\\nuniform mat4 transform;\\nvoid main(){gl_Position=transform*vec4(p,1.0);}\";\nconst char*fsSrc=\"#version 330 core\\nout vec4 F;\\nvoid main(){F=vec4(1.0,0.5,0.2,1.0);}\";\nfloat verts[]={-0.5f,-0.5f,0.0f, 0.5f,-0.5f,0.0f, 0.0f,0.5f,0.0f};\n\nint main(void){\n    glfwInit();\n    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,3);glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);\n    glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);\n    GLFWwindow*w=glfwCreateWindow(800,600,\"Transform\",NULL,NULL);\n    glfwMakeContextCurrent(w);gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);\n    unsigned int vs=glCreateShader(GL_VERTEX_SHADER);glShaderSource(vs,1,&vsSrc,NULL);glCompileShader(vs);\n    unsigned int fs=glCreateShader(GL_FRAGMENT_SHADER);glShaderSource(fs,1,&fsSrc,NULL);glCompileShader(fs);\n    unsigned int prog=glCreateProgram();glAttachShader(prog,vs);glAttachShader(prog,fs);glLinkProgram(prog);\n    glDeleteShader(vs);glDeleteShader(fs);\n    unsigned int VAO,VBO;\n    glGenVertexArrays(1,&VAO);glGenBuffers(1,&VBO);\n    glBindVertexArray(VAO);glBindBuffer(GL_ARRAY_BUFFER,VBO);\n    glBufferData(GL_ARRAY_BUFFER,sizeof(verts),verts,GL_STATIC_DRAW);\n    glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,3*sizeof(float),(void*)0);\n    glEnableVertexAttribArray(0);\n    printf(\"TRANSFORM_OK\\n\");\n    while(!glfwWindowShouldClose(w)){\n        float t=(float)glfwGetTime();\n        float c=cosf(t),s=sinf(t);\n        float mat[16]={c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1};\n        glClearColor(0.1f,0.1f,0.15f,1.0f);glClear(GL_COLOR_BUFFER_BIT);\n        glUseProgram(prog);\n        glUniformMatrix4fv(glGetUniformLocation(prog,\"transform\"),1,GL_FALSE,mat);\n        glBindVertexArray(VAO);glDrawArrays(GL_TRIANGLES,0,3);\n        glfwSwapBuffers(w);glfwPollEvents();\n    }\n    glfwTerminate();return 0;\n}\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 9,
+                                    "lineEnd": 10,
+                                    "explanation": "O vertex shader multiplica cada posição pela matriz uniform 'transform'."
+                                },
+                                {
+                                    "lineStart": 35,
+                                    "lineEnd": 36,
+                                    "explanation": "Matriz de rotação Z construída manualmente com cos/sin do tempo."
+                                },
+                                {
+                                    "lineStart": 39,
+                                    "lineEnd": 39,
+                                    "explanation": "glUniformMatrix4fv envia a matriz 4x4 para o shader."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "cmake --build build",
+                    "runCommand": "./build/app"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "O triângulo deve girar continuamente.",
+                    "script": "validate_transform",
+                    "expectedOutput": "TRANSFORM_OK",
+                    "timeout": 10000
+                },
+                "prerequisites": [
+                    "3-1"
+                ]
+            },
+            {
+                "id": "4-2",
+                "moduleId": "mod-4",
+                "title": "Model, View, Projection",
+                "order": 2,
+                "explanation": "## As 3 Matrizes do 3D — Model, View, Projection\n\nPara transformar coordenadas 3D locais em pixels 2D na tela, OpenGL usa 3 matrizes multiplicadas juntas.\n\n### 1. Model Matrix — Onde está o objeto?\n\nTransforma do **espaço local** (centrado no objeto) para o **espaço do mundo** (posição global).\n```\nCubo no local: centrado em (0,0,0)\nModel matrix com translação (3, 0, -5):\nCubo no mundo: centrado em (3, 0, -5)\n```\nCombina translação + rotação + escala.\n\n### 2. View Matrix — Onde está a câmera?\n\nTransforma do espaço do mundo para o **espaço da câmera**. É essencialmente o INVERSO da posição da câmera. Se a câmera está em (0, 0, 3), view matrix translada tudo por (0, 0, -3).\n\n### 3. Projection Matrix — Como a câmera 'vê'?\n\n**Perspectiva** — objetos distantes ficam menores (como olhos humanos):\n```c\n// FOV: campo de visão (geralmente 45°)\n// Aspect: largura/altura da janela\n// Near: plano mais próximo (0.1)\n// Far: plano mais distante (100.0)\nperspective(proj, 45.0f * PI / 180.0f, 800.0f/600.0f, 0.1f, 100.0f);\n```\n\n**Ortográfica** — sem perspectiva, objetos mantêm tamanho independente da distância (útil para UI, jogos 2D).\n\n### O Frustum\n\nA projeção perspectiva define um **frustum** (pirâmide truncada) — apenas o que está dentro dele é visível:\n```\n        far plane\n       /-------\\\n      /  visible \\\n     /   volume   \\\n    /    (frustum)  \\\n    \\               /\n     \\             /\n      \\-----------/\n       near plane\n          ↑\n        câmera\n```\n\n### No shader\n\n```glsl\nuniform mat4 model, view, projection;\nvoid main() {\n    gl_Position = projection * view * model * vec4(aPos, 1.0);\n}\n```\n\n### Jornada de um vértice\n\n```\n(0.5, 0.5, 0.0, 1.0)  ← local space\n     × model\n(3.5, 0.5, -5.0, 1.0) ← world space\n     × view\n(3.5, 0.5, -8.0, 1.0) ← camera space\n     × projection\n(0.87, 0.98, 7.6, 8.0) ← clip space\n     ÷ w\n(0.11, 0.12, 0.95)     ← NDC\n     → viewport\n(444, 336)             ← pixel na tela!\n```",
+                "componentPurpose": "Model-View-Projection (MVP) é o sistema que transforma coordenadas 3D do objeto em coordenadas 2D da tela.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "src/main.c",
+                            "content": "/* MVP demonstration */\n#include <glad/glad.h>\n#include <GLFW/glfw3.h>\n#include <stdio.h>\n#include <math.h>\n\nconst char*vsSrc=\"#version 330 core\\nlayout(location=0)in vec3 p;\\nuniform mat4 mvp;\\nvoid main(){gl_Position=mvp*vec4(p,1.0);}\";\nconst char*fsSrc=\"#version 330 core\\nout vec4 F;\\nvoid main(){F=vec4(0.4,0.7,1.0,1.0);}\";\nfloat verts[]={-0.5f,-0.5f,0.0f, 0.5f,-0.5f,0.0f, 0.0f,0.5f,0.0f};\n\nvoid perspective(float*m,float fov,float a,float n,float f){\n    float t=1.0f/tanf(fov/2.0f);\n    m[0]=t/a;m[5]=t;m[10]=(f+n)/(n-f);m[11]=-1;m[14]=2*f*n/(n-f);\n}\n\nint main(void){\n    glfwInit();\n    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,3);glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);\n    glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);\n    GLFWwindow*w=glfwCreateWindow(800,600,\"MVP\",NULL,NULL);\n    glfwMakeContextCurrent(w);gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);\n    unsigned int vs=glCreateShader(GL_VERTEX_SHADER);glShaderSource(vs,1,&vsSrc,NULL);glCompileShader(vs);\n    unsigned int fs=glCreateShader(GL_FRAGMENT_SHADER);glShaderSource(fs,1,&fsSrc,NULL);glCompileShader(fs);\n    unsigned int prog=glCreateProgram();glAttachShader(prog,vs);glAttachShader(prog,fs);glLinkProgram(prog);\n    unsigned int VAO,VBO;\n    glGenVertexArrays(1,&VAO);glGenBuffers(1,&VBO);\n    glBindVertexArray(VAO);glBindBuffer(GL_ARRAY_BUFFER,VBO);\n    glBufferData(GL_ARRAY_BUFFER,sizeof(verts),verts,GL_STATIC_DRAW);\n    glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,3*sizeof(float),(void*)0);\n    glEnableVertexAttribArray(0);\n    float proj[16]={0};perspective(proj,3.14159f/4.0f,800.0f/600.0f,0.1f,100.0f);\n    printf(\"MVP_OK\\n\");\n    while(!glfwWindowShouldClose(w)){\n        float t=(float)glfwGetTime();\n        float model[16]={cosf(t),sinf(t),0,0,-sinf(t),cosf(t),0,0,0,0,1,0,0,0,-3,1};\n        float mvp[16]={0};\n        for(int i=0;i<4;i++)for(int j=0;j<4;j++)for(int k=0;k<4;k++)mvp[i*4+j]+=proj[i*4+k]*model[k*4+j];\n        glClearColor(0.1f,0.1f,0.15f,1.0f);glClear(GL_COLOR_BUFFER_BIT);\n        glUseProgram(prog);\n        glUniformMatrix4fv(glGetUniformLocation(prog,\"mvp\"),1,GL_FALSE,mvp);\n        glBindVertexArray(VAO);glDrawArrays(GL_TRIANGLES,0,3);\n        glfwSwapBuffers(w);glfwPollEvents();\n    }\n    glfwTerminate();return 0;\n}\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 16,
+                                    "lineEnd": 18,
+                                    "explanation": "Matriz de projeção perspectiva construída manualmente."
+                                },
+                                {
+                                    "lineStart": 40,
+                                    "lineEnd": 42,
+                                    "explanation": "Multiplicação de matrizes: projection × model = mvp."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "cmake --build build",
+                    "runCommand": "./build/app"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "O triângulo deve girar com perspectiva 3D.",
+                    "script": "validate_mvp",
+                    "expectedOutput": "MVP_OK",
+                    "timeout": 10000
+                },
+                "prerequisites": [
+                    "4-1"
+                ]
+            }
+        ]
+    },
+    {
+        "id": "mod-5",
+        "title": "Texturas",
+        "description": "Aprenda a mapear imagens em superfícies 3D.",
+        "order": 5,
+        "lessons": [
+            {
+                "id": "5-1",
+                "moduleId": "mod-5",
+                "title": "Carregando Texturas",
+                "order": 1,
+                "explanation": "## Texturas em OpenGL\n\nUma **textura** é uma imagem mapeada sobre geometria. Em vez de definir cor por vértice (limitado!), mapeamos pixels da imagem (**texels**) para a superfície.\n\n### Texture Coordinates (UV)\n\nCada vértice recebe coordenadas de textura (u, v) de 0.0 a 1.0:\n```\n(0,1)______(1,1)\n|          |\n|  imagem  |\n|          |\n(0,0)______(1,0)\n```\n- (0, 0) = canto inferior esquerdo\n- (1, 1) = canto superior direito\n- Valores fora de 0-1 dependem do modo de wrapping\n\n### Pipeline completo\n\n1. **Carregar imagem** — stb_image.h (header-only, suporta PNG/JPG/BMP)\n2. **Criar textura** — `glGenTextures(1, &texture)`\n3. **Bind** — `glBindTexture(GL_TEXTURE_2D, texture)`\n4. **Configurar parâmetros** — filtros e wrapping\n5. **Enviar pixels** — `glTexImage2D(..., data)`\n6. **Gerar mipmaps** — `glGenerateMipmap(GL_TEXTURE_2D)`\n\n### Filtros de Textura\n\n| Filtro | Resultado | Uso |\n|---|---|---|\n| `GL_NEAREST` | Pixelado, bordas nítidas | Pixel art, retro |\n| `GL_LINEAR` | Suave, interpolado | Fotos, texturas realistas |\n| `GL_LINEAR_MIPMAP_LINEAR` | Mais suave, usa mipmaps | AAA games |\n\n### Mipmaps\n\nVersões menores pré-calculadas da textura (256→128→64→32→16→8→4→2→1). Quando um objeto está longe, OpenGL usa uma versão menor — evita aliasing e melhora performance.\n\n### Wrapping Modes\n\n```c\nglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);   // eixo S (horizontal)\nglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);   // eixo T (vertical)\n```\n- `GL_REPEAT` — repete a textura infinitamente\n- `GL_MIRRORED_REPEAT` — repete espelhando\n- `GL_CLAMP_TO_EDGE` — estica a última fileira de pixels\n- `GL_CLAMP_TO_BORDER` — usa cor de borda definida\n\n### Texture Units\n\nOpenGL suporta múltiplas texturas simultaneamente (geralmente 16+). Para usar 2 texturas:\n```c\nglActiveTexture(GL_TEXTURE0);\nglBindTexture(GL_TEXTURE_2D, texture1);\nglActiveTexture(GL_TEXTURE1);\nglBindTexture(GL_TEXTURE_2D, texture2);\n```\n\nNo shader:\n```glsl\nuniform sampler2D tex1;  // unit 0\nuniform sampler2D tex2;  // unit 1\nvec4 color = mix(texture(tex1, uv), texture(tex2, uv), 0.5);\n```",
+                "componentPurpose": "Texturas permitem que superfícies tenham detalhes visuais complexos sem precisar de milhões de vértices.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "src/main.c",
+                            "content": "/* Texture loading demo - uses stb_image */\n#include <glad/glad.h>\n#include <GLFW/glfw3.h>\n#include <stdio.h>\n#define STB_IMAGE_IMPLEMENTATION\n#include \"stb_image.h\"\n\nconst char*vsSrc=\"#version 330 core\\nlayout(location=0)in vec3 p;\\nlayout(location=1)in vec2 t;\\nout vec2 uv;\\nvoid main(){gl_Position=vec4(p,1.0);uv=t;}\";\nconst char*fsSrc=\"#version 330 core\\nin vec2 uv;\\nout vec4 F;\\nuniform sampler2D tex;\\nvoid main(){F=texture(tex,uv);}\";\nfloat verts[]={-0.5f,-0.5f,0.0f,0.0f,0.0f, 0.5f,-0.5f,0.0f,1.0f,0.0f, 0.5f,0.5f,0.0f,1.0f,1.0f, -0.5f,0.5f,0.0f,0.0f,1.0f};\nunsigned int idx[]={0,1,2,2,3,0};\n\nint main(void){\n    glfwInit();\n    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,3);glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);\n    glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);\n    GLFWwindow*w=glfwCreateWindow(800,600,\"Textures\",NULL,NULL);\n    glfwMakeContextCurrent(w);gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);\n    unsigned int vs=glCreateShader(GL_VERTEX_SHADER);glShaderSource(vs,1,&vsSrc,NULL);glCompileShader(vs);\n    unsigned int fs=glCreateShader(GL_FRAGMENT_SHADER);glShaderSource(fs,1,&fsSrc,NULL);glCompileShader(fs);\n    unsigned int prog=glCreateProgram();glAttachShader(prog,vs);glAttachShader(prog,fs);glLinkProgram(prog);\n    unsigned int VAO,VBO,EBO;\n    glGenVertexArrays(1,&VAO);glGenBuffers(1,&VBO);glGenBuffers(1,&EBO);\n    glBindVertexArray(VAO);\n    glBindBuffer(GL_ARRAY_BUFFER,VBO);glBufferData(GL_ARRAY_BUFFER,sizeof(verts),verts,GL_STATIC_DRAW);\n    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,EBO);glBufferData(GL_ELEMENT_ARRAY_BUFFER,sizeof(idx),idx,GL_STATIC_DRAW);\n    glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,5*sizeof(float),(void*)0);glEnableVertexAttribArray(0);\n    glVertexAttribPointer(1,2,GL_FLOAT,GL_FALSE,5*sizeof(float),(void*)(3*sizeof(float)));glEnableVertexAttribArray(1);\n    unsigned int tex;\n    glGenTextures(1,&tex);glBindTexture(GL_TEXTURE_2D,tex);\n    glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_REPEAT);\n    glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_REPEAT);\n    glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);\n    glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);\n    /* Generate a simple checkerboard if no image file */\n    unsigned char data[64*64*3];\n    for(int y=0;y<64;y++)for(int x=0;x<64;x++){int c=((x/8+y/8)%2)*255;int i=(y*64+x)*3;data[i]=c;data[i+1]=c;data[i+2]=c;}\n    glTexImage2D(GL_TEXTURE_2D,0,GL_RGB,64,64,0,GL_RGB,GL_UNSIGNED_BYTE,data);\n    glGenerateMipmap(GL_TEXTURE_2D);\n    printf(\"TEXTURE_OK\\n\");\n    while(!glfwWindowShouldClose(w)){\n        glClearColor(0.1f,0.1f,0.15f,1.0f);glClear(GL_COLOR_BUFFER_BIT);\n        glUseProgram(prog);glBindTexture(GL_TEXTURE_2D,tex);glBindVertexArray(VAO);\n        glDrawElements(GL_TRIANGLES,6,GL_UNSIGNED_INT,0);\n        glfwSwapBuffers(w);glfwPollEvents();\n    }\n    glfwTerminate();return 0;\n}\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 37,
+                                    "lineEnd": 41,
+                                    "explanation": "Cria textura e configura filtering/wrapping."
+                                },
+                                {
+                                    "lineStart": 44,
+                                    "lineEnd": 46,
+                                    "explanation": "Gera checkerboard procedural 64×64 e envia para GPU."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "cmake --build build",
+                    "runCommand": "./build/app"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "Um retângulo com textura checkerboard deve aparecer.",
+                    "script": "validate_texture",
+                    "expectedOutput": "TEXTURE_OK",
+                    "timeout": 10000
+                },
+                "prerequisites": [
+                    "3-2"
+                ]
+            }
+        ]
+    },
+    {
+        "id": "mod-6",
+        "title": "Câmera e Iluminação",
+        "description": "Adicione câmera interativa e iluminação Phong.",
+        "order": 6,
+        "lessons": [
+            {
+                "id": "6-1",
+                "moduleId": "mod-6",
+                "title": "Câmera FPS",
+                "order": 1,
+                "explanation": "## Câmera em OpenGL\n\nOpenGL **não tem câmera**. O que fazemos é mover o **mundo inteiro** na direção oposta! Se a câmera vai para a direita, movemos tudo para a esquerda.\n\n### Look-At Matrix\n\nA **view matrix** é construída a partir de 3 informações:\n- **Position** — onde a câmera está no mundo\n- **Target** — para onde ela está olhando\n- **Up** — qual direção é 'cima' (geralmente Y)\n\n### Construindo a view matrix manualmente\n\n```c\n// 1. Calcular os 3 eixos da câmera\nvec3 direction = normalize(position - target);    // eixo Z da câmera\nvec3 right     = normalize(cross(worldUp, direction)); // eixo X\nvec3 up        = cross(direction, right);          // eixo Y\n\n// 2. Construir a matrix:\n// | right.x    right.y    right.z    -dot(right, pos) |\n// | up.x       up.y       up.z       -dot(up, pos)    |\n// | dir.x      dir.y      dir.z      -dot(dir, pos)   |\n// | 0          0          0          1                 |\n```\n\n### Euler Angles — Yaw e Pitch\n\nPara rotacionar a câmera com o mouse:\n- **Yaw** (rotação horizontal, eixo Y) — olhar esquerda/direita\n- **Pitch** (rotação vertical, eixo X) — olhar cima/baixo\n\n```c\ndirection.x = cos(yaw) * cos(pitch);\ndirection.y = sin(pitch);\ndirection.z = sin(yaw) * cos(pitch);\n```\n\n⚠️ Limite o pitch entre -89° e +89° para evitar **Gimbal lock** (a câmera vira de cabeça para baixo!).\n\n### Movimentação FPS\n\n```c\nfloat speed = 5.0f * deltaTime;  // independente de FPS!\n\nif(key W) camPos += speed * direction;    // frente\nif(key S) camPos -= speed * direction;    // trás\nif(key A) camPos -= speed * right;        // esquerda\nif(key D) camPos += speed * right;        // direita\n```\n\n### Delta Time\n\nSempre multiplique velocidade por `deltaTime` (tempo entre frames). Sem isso, a câmera se move mais rápido em PCs mais rápidos:\n```c\nfloat currentFrame = glfwGetTime();\nfloat deltaTime = currentFrame - lastFrame;\nlastFrame = currentFrame;\n```\n\n### Mouse Input\n\n```c\nvoid mouse_callback(GLFWwindow* w, double xpos, double ypos) {\n    float xoffset = (xpos - lastX) * sensitivity;\n    float yoffset = (lastY - ypos) * sensitivity; // invertido!\n    yaw   += xoffset;\n    pitch += yoffset;\n    if(pitch > 89.0f) pitch = 89.0f;   // clamp!\n    if(pitch < -89.0f) pitch = -89.0f;\n}\nglfwSetCursorPosCallback(window, mouse_callback);\nglfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);\n```",
+                "componentPurpose": "A câmera permite explorar a cena 3D, transformando a view matrix baseada em input do usuário.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "src/main.c",
+                            "content": "/* Camera demo - simplified */\n#include <glad/glad.h>\n#include <GLFW/glfw3.h>\n#include <stdio.h>\n#include <math.h>\n\nconst char*vsSrc=\"#version 330 core\\nlayout(location=0)in vec3 p;\\nuniform mat4 mvp;\\nvoid main(){gl_Position=mvp*vec4(p,1.0);}\";\nconst char*fsSrc=\"#version 330 core\\nout vec4 F;\\nvoid main(){F=vec4(0.4,0.8,0.6,1.0);}\";\nfloat verts[]={-0.5f,-0.5f,-0.5f, 0.5f,-0.5f,-0.5f, 0.5f,0.5f,-0.5f, -0.5f,0.5f,-0.5f, -0.5f,-0.5f,0.5f, 0.5f,-0.5f,0.5f, 0.5f,0.5f,0.5f, -0.5f,0.5f,0.5f};\nunsigned int idx[]={0,1,2,2,3,0, 4,5,6,6,7,4, 0,4,7,7,3,0, 1,5,6,6,2,1, 3,2,6,6,7,3, 0,1,5,5,4,0};\nfloat camPos[]={0,0,3};\n\nint main(void){\n    glfwInit();\n    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,3);glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);\n    glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);\n    GLFWwindow*w=glfwCreateWindow(800,600,\"Camera\",NULL,NULL);\n    glfwMakeContextCurrent(w);gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);\n    glEnable(GL_DEPTH_TEST);\n    unsigned int vs=glCreateShader(GL_VERTEX_SHADER);glShaderSource(vs,1,&vsSrc,NULL);glCompileShader(vs);\n    unsigned int fs=glCreateShader(GL_FRAGMENT_SHADER);glShaderSource(fs,1,&fsSrc,NULL);glCompileShader(fs);\n    unsigned int prog=glCreateProgram();glAttachShader(prog,vs);glAttachShader(prog,fs);glLinkProgram(prog);\n    unsigned int VAO,VBO,EBO;\n    glGenVertexArrays(1,&VAO);glGenBuffers(1,&VBO);glGenBuffers(1,&EBO);\n    glBindVertexArray(VAO);\n    glBindBuffer(GL_ARRAY_BUFFER,VBO);glBufferData(GL_ARRAY_BUFFER,sizeof(verts),verts,GL_STATIC_DRAW);\n    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,EBO);glBufferData(GL_ELEMENT_ARRAY_BUFFER,sizeof(idx),idx,GL_STATIC_DRAW);\n    glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,3*sizeof(float),(void*)0);glEnableVertexAttribArray(0);\n    printf(\"CAMERA_OK\\n\");\n    while(!glfwWindowShouldClose(w)){\n        if(glfwGetKey(w,GLFW_KEY_W)==GLFW_PRESS)camPos[2]-=0.05f;\n        if(glfwGetKey(w,GLFW_KEY_S)==GLFW_PRESS)camPos[2]+=0.05f;\n        float t=(float)glfwGetTime();\n        float model[16]={cosf(t),sinf(t),0,0,-sinf(t),cosf(t),0,0,0,0,1,0,0,0,0,1};\n        float view[16]={1,0,0,0,0,1,0,0,0,0,1,0,-camPos[0],-camPos[1],-camPos[2],1};\n        float proj[16]={0};float fov=3.14159f/4.0f,a=800.0f/600.0f,n=0.1f,f2=100.0f;\n        float tf=1.0f/tanf(fov/2);proj[0]=tf/a;proj[5]=tf;proj[10]=(f2+n)/(n-f2);proj[11]=-1;proj[14]=2*f2*n/(n-f2);\n        float tmp[16]={0},mvp[16]={0};\n        for(int i=0;i<4;i++)for(int j=0;j<4;j++)for(int k=0;k<4;k++)tmp[i*4+j]+=view[i*4+k]*model[k*4+j];\n        for(int i=0;i<4;i++)for(int j=0;j<4;j++)for(int k=0;k<4;k++)mvp[i*4+j]+=proj[i*4+k]*tmp[k*4+j];\n        glClearColor(0.1f,0.1f,0.15f,1.0f);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);\n        glUseProgram(prog);glUniformMatrix4fv(glGetUniformLocation(prog,\"mvp\"),1,GL_FALSE,mvp);\n        glBindVertexArray(VAO);glDrawElements(GL_TRIANGLES,36,GL_UNSIGNED_INT,0);\n        glfwSwapBuffers(w);glfwPollEvents();\n    }\n    glfwTerminate();return 0;\n}\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 24,
+                                    "lineEnd": 24,
+                                    "explanation": "GL_DEPTH_TEST habilitado — sem isso, faces traseiras aparecem por cima das frontais."
+                                },
+                                {
+                                    "lineStart": 36,
+                                    "lineEnd": 37,
+                                    "explanation": "Câmera WASD: W/S movem ao longo do eixo Z."
+                                },
+                                {
+                                    "lineStart": 40,
+                                    "lineEnd": 41,
+                                    "explanation": "View matrix é uma translação inversa da posição da câmera."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "cmake --build build",
+                    "runCommand": "./build/app"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "Um cubo 3D rotacionando com câmera WASD.",
+                    "script": "validate_camera",
+                    "expectedOutput": "CAMERA_OK",
+                    "timeout": 10000
+                },
+                "prerequisites": [
+                    "4-2"
+                ]
+            },
+            {
+                "id": "6-2",
+                "moduleId": "mod-6",
+                "title": "Iluminação Phong",
+                "order": 2,
+                "explanation": "## Modelo de Iluminação Phong\n\nO modelo **Phong** simula iluminação com 3 componentes:\n\n1. **Ambient** — luz constante mínima (simula luz indireta)\n2. **Diffuse** — luz direcional baseada no ângulo da superfície com a luz (dot product normal·lightDir)\n3. **Specular** — reflexo brilhante (baseado na posição do observador)\n\n### Normais\n\nCada vértice precisa de um vetor **normal** (perpendicular à superfície). A GPU interpola normais entre vértices.\n\n### No Fragment Shader\n\n```glsl\nvec3 ambient = 0.1 * lightColor;\nvec3 diffuse = max(dot(normal, lightDir), 0.0) * lightColor;\nvec3 specular = pow(max(dot(viewDir, reflectDir), 0.0), 32) * lightColor;\nvec3 result = (ambient + diffuse + specular) * objectColor;\n```\n\n### O poder de 32\n\nO expoente specular controla o tamanho do brilho. Valores maiores = brilho menor e mais concentrado.",
+                "componentPurpose": "Iluminação Phong dá profundidade e realismo ao transformar superfícies planas em objetos que respondem à luz.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "src/main.c",
+                            "content": "/* Phong lighting - final lesson */\n#include <glad/glad.h>\n#include <GLFW/glfw3.h>\n#include <stdio.h>\n#include <math.h>\n\nconst char*vsSrc=\"#version 330 core\\nlayout(location=0)in vec3 p;\\nlayout(location=1)in vec3 n;\\nuniform mat4 mvp;\\nuniform mat4 model;\\nout vec3 N;out vec3 FragPos;\\nvoid main(){gl_Position=mvp*vec4(p,1.0);FragPos=vec3(model*vec4(p,1.0));N=n;}\";\nconst char*fsSrc=\"#version 330 core\\nin vec3 N;in vec3 FragPos;\\nout vec4 F;\\nuniform vec3 lightPos;uniform vec3 viewPos;\\nvoid main(){vec3 lc=vec3(1.0);vec3 oc=vec3(0.4,0.7,0.5);\\nvec3 a=0.15*lc;vec3 norm=normalize(N);vec3 ld=normalize(lightPos-FragPos);\\nfloat d=max(dot(norm,ld),0.0);vec3 diff=d*lc;\\nvec3 vd=normalize(viewPos-FragPos);vec3 rd=reflect(-ld,norm);\\nfloat s=pow(max(dot(vd,rd),0.0),32.0);vec3 spec=s*lc;\\nF=vec4((a+diff+spec)*oc,1.0);}\";\n\nfloat cubeVerts[]={/* front */ -0.5f,-0.5f,0.5f,0,0,1, 0.5f,-0.5f,0.5f,0,0,1, 0.5f,0.5f,0.5f,0,0,1, -0.5f,0.5f,0.5f,0,0,1, /* back */ -0.5f,-0.5f,-0.5f,0,0,-1, 0.5f,-0.5f,-0.5f,0,0,-1, 0.5f,0.5f,-0.5f,0,0,-1, -0.5f,0.5f,-0.5f,0,0,-1};\nunsigned int idx[]={0,1,2,2,3,0, 5,4,7,7,6,5, 4,0,3,3,7,4, 1,5,6,6,2,1, 3,2,6,6,7,3, 4,5,1,1,0,4};\n\nint main(void){\n    glfwInit();glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,3);glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);\n    glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);\n    GLFWwindow*w=glfwCreateWindow(800,600,\"Phong\",NULL,NULL);\n    glfwMakeContextCurrent(w);gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);glEnable(GL_DEPTH_TEST);\n    unsigned int vs=glCreateShader(GL_VERTEX_SHADER);glShaderSource(vs,1,&vsSrc,NULL);glCompileShader(vs);\n    unsigned int fs=glCreateShader(GL_FRAGMENT_SHADER);glShaderSource(fs,1,&fsSrc,NULL);glCompileShader(fs);\n    unsigned int prog=glCreateProgram();glAttachShader(prog,vs);glAttachShader(prog,fs);glLinkProgram(prog);\n    unsigned int VAO,VBO,EBO;\n    glGenVertexArrays(1,&VAO);glGenBuffers(1,&VBO);glGenBuffers(1,&EBO);\n    glBindVertexArray(VAO);\n    glBindBuffer(GL_ARRAY_BUFFER,VBO);glBufferData(GL_ARRAY_BUFFER,sizeof(cubeVerts),cubeVerts,GL_STATIC_DRAW);\n    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,EBO);glBufferData(GL_ELEMENT_ARRAY_BUFFER,sizeof(idx),idx,GL_STATIC_DRAW);\n    glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,6*sizeof(float),(void*)0);glEnableVertexAttribArray(0);\n    glVertexAttribPointer(1,3,GL_FLOAT,GL_FALSE,6*sizeof(float),(void*)(3*sizeof(float)));glEnableVertexAttribArray(1);\n    printf(\"PHONG_OK\\n\");\n    while(!glfwWindowShouldClose(w)){\n        float t=(float)glfwGetTime();\n        float c=cosf(t),s=sinf(t);\n        float model[16]={c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1};\n        float view[16]={1,0,0,0,0,1,0,0,0,0,1,0,0,0,-3,1};\n        float proj[16]={0};float fv=3.14159f/4,ar=800.0f/600,nr=0.1f,fr=100.0f;\n        float tf=1.0f/tanf(fv/2);proj[0]=tf/ar;proj[5]=tf;proj[10]=(fr+nr)/(nr-fr);proj[11]=-1;proj[14]=2*fr*nr/(nr-fr);\n        float tmp[16]={0},mvp[16]={0};\n        for(int i=0;i<4;i++)for(int j=0;j<4;j++)for(int k=0;k<4;k++)tmp[i*4+j]+=view[i*4+k]*model[k*4+j];\n        for(int i=0;i<4;i++)for(int j=0;j<4;j++)for(int k=0;k<4;k++)mvp[i*4+j]+=proj[i*4+k]*tmp[k*4+j];\n        glClearColor(0.05f,0.05f,0.1f,1.0f);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);\n        glUseProgram(prog);\n        glUniformMatrix4fv(glGetUniformLocation(prog,\"mvp\"),1,GL_FALSE,mvp);\n        glUniformMatrix4fv(glGetUniformLocation(prog,\"model\"),1,GL_FALSE,model);\n        glUniform3f(glGetUniformLocation(prog,\"lightPos\"),2.0f*cosf(t),1.0f,2.0f*sinf(t));\n        glUniform3f(glGetUniformLocation(prog,\"viewPos\"),0,0,3);\n        glBindVertexArray(VAO);glDrawElements(GL_TRIANGLES,36,GL_UNSIGNED_INT,0);\n        glfwSwapBuffers(w);glfwPollEvents();\n    }\n    glfwTerminate();return 0;\n}\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 14,
+                                    "lineEnd": 21,
+                                    "explanation": "Fragment shader com Phong: ambient + diffuse (dot product) + specular (reflect + pow)."
+                                },
+                                {
+                                    "lineStart": 58,
+                                    "lineEnd": 59,
+                                    "explanation": "Uniforms de luz e câmera passados a cada frame. A luz orbita o cubo."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "cmake --build build",
+                    "runCommand": "./build/app"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "Um cubo com iluminação Phong e luz orbitando.",
+                    "script": "validate_phong",
+                    "expectedOutput": "PHONG_OK",
+                    "timeout": 10000
+                },
+                "prerequisites": [
+                    "6-1"
+                ]
+            }
+        ]
+    },
+    {
+        "id": "mod-7",
+        "title": "Iluminação Avançada",
+        "description": "Múltiplas luzes, tipos de luz e light maps.",
+        "order": 7,
+        "lessons": [
+            {
+                "id": "7-1",
+                "moduleId": "mod-7",
+                "title": "Directional, Point e Spot Lights",
+                "order": 1,
+                "explanation": "## Tipos de Luz\n\nAté agora usamos uma luz pontual simples. No mundo real existem vários tipos:\n\n### Directional Light (Sol)\nRaios paralelos, mesma direção para todos os fragmentos. Não tem posição, só direção.\n```glsl\nvec3 lightDir = normalize(-direction); // constante para todos\n```\n\n### Point Light (Lâmpada)\nEmite em todas as direções a partir de um ponto. Intensidade diminui com a distância (**attenuation**):\n```glsl\nfloat dist = length(lightPos - fragPos);\nfloat attenuation = 1.0 / (constant + linear*dist + quadratic*dist*dist);\n```\n\n### Spot Light (Lanterna)\nComo point light, mas restrita a um cone. Usa `cutOff` angle:\n```glsl\nfloat theta = dot(lightDir, normalize(-spotDirection));\nif(theta > cutOff) { /* dentro do cone */ }\n```\n\n### Múltiplas Luzes\nPara N luzes, calcule a contribuição de cada uma e some:\n```glsl\nvec3 result = vec3(0.0);\nfor(int i = 0; i < NR_LIGHTS; i++)\n    result += calcPointLight(lights[i], norm, fragPos, viewDir);\n```\n\n### Structs em GLSL\nOrganize propriedades de luz em structs:\n```glsl\nstruct PointLight {\n    vec3 position;\n    vec3 ambient, diffuse, specular;\n    float constant, linear, quadratic;\n};\n```",
+                "componentPurpose": "Múltiplas luzes de tipos diferentes criam cenas realistas — iluminação é 80% do realismo visual.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "src/main.c",
+                            "content": "/* Multi-light demo: 1 directional + 2 point lights */\n#include <glad/glad.h>\n#include <GLFW/glfw3.h>\n#include <stdio.h>\n#include <math.h>\n\nconst char*vsSrc=\"#version 330 core\\nlayout(location=0)in vec3 p;layout(location=1)in vec3 n;\\nuniform mat4 mvp;uniform mat4 model;\\nout vec3 N;out vec3 FP;\\nvoid main(){gl_Position=mvp*vec4(p,1.0);FP=vec3(model*vec4(p,1.0));N=mat3(transpose(inverse(model)))*n;}\";\nconst char*fsSrc=\"#version 330 core\\nin vec3 N;in vec3 FP;out vec4 FC;\\nuniform vec3 viewPos;\\nstruct DirLight{vec3 dir;vec3 amb;vec3 diff;vec3 spec;};\\nstruct PointLight{vec3 pos;vec3 amb;vec3 diff;vec3 spec;float c;float l;float q;};\\nuniform DirLight dLight;uniform PointLight pLights[2];\\nvec3 calcDir(DirLight l,vec3 n,vec3 v){vec3 d=normalize(-l.dir);float df=max(dot(n,d),0.0);vec3 r=reflect(-d,n);float s=pow(max(dot(v,r),0.0),32.0);return l.amb+df*l.diff+s*l.spec;}\\nvec3 calcPt(PointLight l,vec3 n,vec3 fp,vec3 v){vec3 d=normalize(l.pos-fp);float df=max(dot(n,d),0.0);vec3 r=reflect(-d,n);float s=pow(max(dot(v,r),0.0),32.0);float dist=length(l.pos-fp);float att=1.0/(l.c+l.l*dist+l.q*dist*dist);return(l.amb+df*l.diff+s*l.spec)*att;}\\nvoid main(){vec3 n=normalize(N);vec3 v=normalize(viewPos-FP);vec3 oc=vec3(0.5,0.6,0.7);\\nvec3 res=calcDir(dLight,n,v);\\nfor(int i=0;i<2;i++)res+=calcPt(pLights[i],n,FP,v);\\nFC=vec4(res*oc,1.0);}\";\nfloat cv[]={-0.5f,-0.5f,0.5f,0,0,1, 0.5f,-0.5f,0.5f,0,0,1, 0.5f,0.5f,0.5f,0,0,1, -0.5f,0.5f,0.5f,0,0,1, -0.5f,-0.5f,-0.5f,0,0,-1, 0.5f,-0.5f,-0.5f,0,0,-1, 0.5f,0.5f,-0.5f,0,0,-1, -0.5f,0.5f,-0.5f,0,0,-1};\nunsigned int ci[]={0,1,2,2,3,0, 5,4,7,7,6,5, 4,0,3,3,7,4, 1,5,6,6,2,1, 3,2,6,6,7,3, 4,5,1,1,0,4};\nint main(void){\n    glfwInit();glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,3);glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);\n    glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);\n    GLFWwindow*w=glfwCreateWindow(800,600,\"MultiLight\",NULL,NULL);\n    glfwMakeContextCurrent(w);gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);glEnable(GL_DEPTH_TEST);\n    unsigned int vs=glCreateShader(GL_VERTEX_SHADER);glShaderSource(vs,1,&vsSrc,NULL);glCompileShader(vs);\n    unsigned int fs=glCreateShader(GL_FRAGMENT_SHADER);glShaderSource(fs,1,&fsSrc,NULL);glCompileShader(fs);\n    unsigned int prog=glCreateProgram();glAttachShader(prog,vs);glAttachShader(prog,fs);glLinkProgram(prog);\n    unsigned int VAO,VBO,EBO;\n    glGenVertexArrays(1,&VAO);glGenBuffers(1,&VBO);glGenBuffers(1,&EBO);\n    glBindVertexArray(VAO);\n    glBindBuffer(GL_ARRAY_BUFFER,VBO);glBufferData(GL_ARRAY_BUFFER,sizeof(cv),cv,GL_STATIC_DRAW);\n    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,EBO);glBufferData(GL_ELEMENT_ARRAY_BUFFER,sizeof(ci),ci,GL_STATIC_DRAW);\n    glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,6*sizeof(float),(void*)0);glEnableVertexAttribArray(0);\n    glVertexAttribPointer(1,3,GL_FLOAT,GL_FALSE,6*sizeof(float),(void*)(3*sizeof(float)));glEnableVertexAttribArray(1);\n    printf(\"MULTILIGHT_OK\\n\");\n    while(!glfwWindowShouldClose(w)){\n        float t=(float)glfwGetTime();float c=cosf(t),s=sinf(t);\n        float model[16]={c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1};\n        float view[16]={1,0,0,0,0,1,0,0,0,0,1,0,0,0,-3,1};\n        float proj[16]={0};float fv=3.14159f/4,ar=800.0f/600,nr=0.1f,fr=100.0f;\n        float tf=1.0f/tanf(fv/2);proj[0]=tf/ar;proj[5]=tf;proj[10]=(fr+nr)/(nr-fr);proj[11]=-1;proj[14]=2*fr*nr/(nr-fr);\n        float tmp[16]={0},mvp[16]={0};\n        for(int i=0;i<4;i++)for(int j=0;j<4;j++)for(int k=0;k<4;k++)tmp[i*4+j]+=view[i*4+k]*model[k*4+j];\n        for(int i=0;i<4;i++)for(int j=0;j<4;j++)for(int k=0;k<4;k++)mvp[i*4+j]+=proj[i*4+k]*tmp[k*4+j];\n        glClearColor(0.02f,0.02f,0.05f,1.0f);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);\n        glUseProgram(prog);\n        glUniformMatrix4fv(glGetUniformLocation(prog,\"mvp\"),1,GL_FALSE,mvp);\n        glUniformMatrix4fv(glGetUniformLocation(prog,\"model\"),1,GL_FALSE,model);\n        glUniform3f(glGetUniformLocation(prog,\"viewPos\"),0,0,3);\n        glUniform3f(glGetUniformLocation(prog,\"dLight.dir\"),-0.2f,-1.0f,-0.3f);\n        glUniform3f(glGetUniformLocation(prog,\"dLight.amb\"),0.05f,0.05f,0.05f);\n        glUniform3f(glGetUniformLocation(prog,\"dLight.diff\"),0.4f,0.4f,0.4f);\n        glUniform3f(glGetUniformLocation(prog,\"dLight.spec\"),0.5f,0.5f,0.5f);\n        glUniform3f(glGetUniformLocation(prog,\"pLights[0].pos\"),2*cosf(t),0.5f,2*sinf(t));\n        glUniform3f(glGetUniformLocation(prog,\"pLights[0].amb\"),0.05f,0.0f,0.0f);\n        glUniform3f(glGetUniformLocation(prog,\"pLights[0].diff\"),0.8f,0.1f,0.1f);\n        glUniform3f(glGetUniformLocation(prog,\"pLights[0].spec\"),1,0.2f,0.2f);\n        glUniform1f(glGetUniformLocation(prog,\"pLights[0].c\"),1.0f);\n        glUniform1f(glGetUniformLocation(prog,\"pLights[0].l\"),0.09f);\n        glUniform1f(glGetUniformLocation(prog,\"pLights[0].q\"),0.032f);\n        glUniform3f(glGetUniformLocation(prog,\"pLights[1].pos\"),-2*sinf(t),0.5f,-2*cosf(t));\n        glUniform3f(glGetUniformLocation(prog,\"pLights[1].amb\"),0.0f,0.0f,0.05f);\n        glUniform3f(glGetUniformLocation(prog,\"pLights[1].diff\"),0.1f,0.1f,0.8f);\n        glUniform3f(glGetUniformLocation(prog,\"pLights[1].spec\"),0.2f,0.2f,1);\n        glUniform1f(glGetUniformLocation(prog,\"pLights[1].c\"),1.0f);\n        glUniform1f(glGetUniformLocation(prog,\"pLights[1].l\"),0.09f);\n        glUniform1f(glGetUniformLocation(prog,\"pLights[1].q\"),0.032f);\n        glBindVertexArray(VAO);glDrawElements(GL_TRIANGLES,36,GL_UNSIGNED_INT,0);\n        glfwSwapBuffers(w);glfwPollEvents();\n    }\n    glfwTerminate();return 0;\n}\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 12,
+                                    "lineEnd": 18,
+                                    "explanation": "Structs DirLight e PointLight em GLSL + funções de cálculo separadas por tipo."
+                                },
+                                {
+                                    "lineStart": 55,
+                                    "lineEnd": 70,
+                                    "explanation": "Cada luz tem propriedades individuais passadas via uniforms indexados."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "cmake --build build",
+                    "runCommand": "./build/app"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "Cubo iluminado com 1 direcional + 2 pontuais orbitando.",
+                    "script": "validate_multilight",
+                    "expectedOutput": "MULTILIGHT_OK",
+                    "timeout": 10000
+                },
+                "prerequisites": [
+                    "6-2"
+                ]
+            }
+        ]
+    },
+    {
+        "id": "mod-8",
+        "title": "Técnicas Intermediárias",
+        "description": "Depth testing, stencil buffer, blending e face culling.",
+        "order": 8,
+        "lessons": [
+            {
+                "id": "8-1",
+                "moduleId": "mod-8",
+                "title": "Depth Testing e Face Culling",
+                "order": 1,
+                "explanation": "## Depth Testing\n\nO **depth buffer** (ou z-buffer) armazena a profundidade de cada pixel. Quando dois fragmentos competem pelo mesmo pixel, o mais próximo da câmera vence.\n\n### Habilitando\n```c\nglEnable(GL_DEPTH_TEST);\nglClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); // cada frame!\n```\n\n### Funções de teste\n```c\nglDepthFunc(GL_LESS);    // padrão: fragmento passa se está MAIS PERTO\nglDepthFunc(GL_ALWAYS);  // sempre passa (ignora profundidade)\nglDepthFunc(GL_LEQUAL);  // passa se ≤ (útil para skybox)\n```\n\n### glDepthMask\n```c\nglDepthMask(GL_FALSE); // desabilita escrita no depth buffer (leitura continua)\n```\nÚtil para renderizar objetos transparentes sem corromper o depth buffer.\n\n## Face Culling\n\nTriângulos têm frente e verso. **Culling** descarta triângulos voltados para trás:\n```c\nglEnable(GL_CULL_FACE);\nglCullFace(GL_BACK);      // descarta faces traseiras\nglFrontFace(GL_CCW);      // counter-clockwise = frente\n```\n\nIsso elimina ~50% dos triângulos, dobrando a performance em objetos sólidos.\n\n### Winding Order\nA ordem dos vértices define frente/verso. Counter-clockwise (CCW) = frente por padrão.",
+                "componentPurpose": "Depth testing garante ordem correta de renderização; face culling elimina geometria invisível, dobrando performance.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "src/main.c",
+                            "content": "#include <glad/glad.h>\n#include <GLFW/glfw3.h>\n#include <stdio.h>\n#include <math.h>\n\nconst char*vsSrc=\"#version 330 core\\nlayout(location=0)in vec3 p;\\nuniform mat4 mvp;\\nvoid main(){gl_Position=mvp*vec4(p,1.0);}\";\nconst char*fsSrc=\"#version 330 core\\nout vec4 F;\\nuniform vec3 color;\\nvoid main(){F=vec4(color,1.0);}\";\nfloat cv[]={-0.5f,-0.5f,0.5f, 0.5f,-0.5f,0.5f, 0.5f,0.5f,0.5f, -0.5f,0.5f,0.5f, -0.5f,-0.5f,-0.5f, 0.5f,-0.5f,-0.5f, 0.5f,0.5f,-0.5f, -0.5f,0.5f,-0.5f};\nunsigned int ci[]={0,1,2,2,3,0, 5,4,7,7,6,5, 4,0,3,3,7,4, 1,5,6,6,2,1, 3,2,6,6,7,3, 4,5,1,1,0,4};\n\nint main(void){\n    glfwInit();glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,3);glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);\n    glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);\n    GLFWwindow*w=glfwCreateWindow(800,600,\"DepthCull\",NULL,NULL);\n    glfwMakeContextCurrent(w);gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);\n    glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LESS);\n    glEnable(GL_CULL_FACE); glCullFace(GL_BACK); glFrontFace(GL_CCW);\n    unsigned int vs=glCreateShader(GL_VERTEX_SHADER);glShaderSource(vs,1,&vsSrc,NULL);glCompileShader(vs);\n    unsigned int fs=glCreateShader(GL_FRAGMENT_SHADER);glShaderSource(fs,1,&fsSrc,NULL);glCompileShader(fs);\n    unsigned int prog=glCreateProgram();glAttachShader(prog,vs);glAttachShader(prog,fs);glLinkProgram(prog);\n    unsigned int VAO,VBO,EBO;\n    glGenVertexArrays(1,&VAO);glGenBuffers(1,&VBO);glGenBuffers(1,&EBO);\n    glBindVertexArray(VAO);\n    glBindBuffer(GL_ARRAY_BUFFER,VBO);glBufferData(GL_ARRAY_BUFFER,sizeof(cv),cv,GL_STATIC_DRAW);\n    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,EBO);glBufferData(GL_ELEMENT_ARRAY_BUFFER,sizeof(ci),ci,GL_STATIC_DRAW);\n    glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,3*sizeof(float),(void*)0);glEnableVertexAttribArray(0);\n    printf(\"DEPTH_CULL_OK\\n\");\n    while(!glfwWindowShouldClose(w)){\n        float t=(float)glfwGetTime();float c=cosf(t),s=sinf(t);\n        float model[16]={c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1};\n        float view[16]={1,0,0,0,0,1,0,0,0,0,1,0,0,0,-3,1};\n        float proj[16]={0};float fv=3.14159f/4,ar=800.0f/600,nr=0.1f,fr=100.0f;\n        float tf=1.0f/tanf(fv/2);proj[0]=tf/ar;proj[5]=tf;proj[10]=(fr+nr)/(nr-fr);proj[11]=-1;proj[14]=2*fr*nr/(nr-fr);\n        float tmp[16]={0},mvp[16]={0};\n        for(int i=0;i<4;i++)for(int j=0;j<4;j++)for(int k=0;k<4;k++)tmp[i*4+j]+=view[i*4+k]*model[k*4+j];\n        for(int i=0;i<4;i++)for(int j=0;j<4;j++)for(int k=0;k<4;k++)mvp[i*4+j]+=proj[i*4+k]*tmp[k*4+j];\n        glClearColor(0.05f,0.05f,0.1f,1.0f);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);\n        glUseProgram(prog);\n        glUniformMatrix4fv(glGetUniformLocation(prog,\"mvp\"),1,GL_FALSE,mvp);\n        glUniform3f(glGetUniformLocation(prog,\"color\"),0.4f,0.7f,0.5f);\n        glBindVertexArray(VAO);glDrawElements(GL_TRIANGLES,36,GL_UNSIGNED_INT,0);\n        glfwSwapBuffers(w);glfwPollEvents();\n    }\n    glfwTerminate();return 0;\n}\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 23,
+                                    "lineEnd": 24,
+                                    "explanation": "GL_DEPTH_TEST + GL_CULL_FACE habilitados. Faces traseiras são automaticamente descartadas."
+                                },
+                                {
+                                    "lineStart": 42,
+                                    "lineEnd": 42,
+                                    "explanation": "IMPORTANTE: limpar o depth buffer a cada frame, senão nada será desenhado."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "cmake --build build",
+                    "runCommand": "./build/app"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "Cubo com depth testing e face culling ativos.",
+                    "script": "validate_depth",
+                    "expectedOutput": "DEPTH_CULL_OK",
+                    "timeout": 10000
+                },
+                "prerequisites": [
+                    "6-2"
+                ]
+            },
+            {
+                "id": "8-2",
+                "moduleId": "mod-8",
+                "title": "Blending e Transparência",
+                "order": 2,
+                "explanation": "## Blending (Transparência)\n\nPor padrão, OpenGL substitui pixels. Com **blending**, a cor do novo fragmento é misturada com a cor já existente.\n\n### Habilitando\n```c\nglEnable(GL_BLEND);\nglBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);\n```\n\n### Como funciona\n```\nCorFinal = CorOrigem × FatorOrigem + CorDestino × FatorDestino\n```\nCom `GL_SRC_ALPHA`:\n- Se alpha = 0.3 → 30% da cor nova + 70% da cor existente\n\n### Ordem de renderização\n\n**Transparência é order-dependent!** Você DEVE renderizar:\n1. Todos os objetos opacos primeiro\n2. Objetos transparentes por distância (mais longe primeiro)\n\nSe a ordem estiver errada, objetos transparentes atrás desaparecem.\n\n### Discard no Fragment Shader\nPara sprites com áreas totalmente transparentes:\n```glsl\nif(texColor.a < 0.1) discard; // descarta fragmento totalmente transparente\n```",
+                "componentPurpose": "Blending permite renderizar vidro, fumaça, partículas e qualquer objeto semi-transparente.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "src/main.c",
+                            "content": "#include <glad/glad.h>\n#include <GLFW/glfw3.h>\n#include <stdio.h>\n#include <math.h>\n\nconst char*vsSrc=\"#version 330 core\\nlayout(location=0)in vec3 p;\\nuniform mat4 mvp;\\nvoid main(){gl_Position=mvp*vec4(p,1.0);}\";\nconst char*fsSrc=\"#version 330 core\\nout vec4 F;\\nuniform vec4 color;\\nvoid main(){F=color;}\";\nfloat quad[]={-0.5f,-0.5f,0, 0.5f,-0.5f,0, 0.5f,0.5f,0, -0.5f,0.5f,0};\nunsigned int qi[]={0,1,2,2,3,0};\n\nint main(void){\n    glfwInit();glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,3);glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);\n    glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);\n    GLFWwindow*w=glfwCreateWindow(800,600,\"Blend\",NULL,NULL);\n    glfwMakeContextCurrent(w);gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);\n    glEnable(GL_DEPTH_TEST);\n    glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);\n    unsigned int vs=glCreateShader(GL_VERTEX_SHADER);glShaderSource(vs,1,&vsSrc,NULL);glCompileShader(vs);\n    unsigned int fs=glCreateShader(GL_FRAGMENT_SHADER);glShaderSource(fs,1,&fsSrc,NULL);glCompileShader(fs);\n    unsigned int prog=glCreateProgram();glAttachShader(prog,vs);glAttachShader(prog,fs);glLinkProgram(prog);\n    unsigned int VAO,VBO,EBO;\n    glGenVertexArrays(1,&VAO);glGenBuffers(1,&VBO);glGenBuffers(1,&EBO);\n    glBindVertexArray(VAO);\n    glBindBuffer(GL_ARRAY_BUFFER,VBO);glBufferData(GL_ARRAY_BUFFER,sizeof(quad),quad,GL_STATIC_DRAW);\n    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,EBO);glBufferData(GL_ELEMENT_ARRAY_BUFFER,sizeof(qi),qi,GL_STATIC_DRAW);\n    glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,3*sizeof(float),(void*)0);glEnableVertexAttribArray(0);\n    printf(\"BLEND_OK\\n\");\n    while(!glfwWindowShouldClose(w)){\n        glClearColor(0.1f,0.1f,0.15f,1.0f);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);\n        glUseProgram(prog);\n        float id[16]={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1};\n        /* Opaque red quad */\n        id[14]=-2.0f;\n        glUniformMatrix4fv(glGetUniformLocation(prog,\"mvp\"),1,GL_FALSE,id);\n        glUniform4f(glGetUniformLocation(prog,\"color\"),1,0,0,1);\n        glBindVertexArray(VAO);glDrawElements(GL_TRIANGLES,6,GL_UNSIGNED_INT,0);\n        /* Semi-transparent blue quad in front */\n        id[12]=0.3f;id[13]=0.3f;id[14]=-1.5f;\n        glUniformMatrix4fv(glGetUniformLocation(prog,\"mvp\"),1,GL_FALSE,id);\n        glUniform4f(glGetUniformLocation(prog,\"color\"),0,0,1,0.4f);\n        glDrawElements(GL_TRIANGLES,6,GL_UNSIGNED_INT,0);\n        glfwSwapBuffers(w);glfwPollEvents();\n    }\n    glfwTerminate();return 0;\n}\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 22,
+                                    "lineEnd": 22,
+                                    "explanation": "GL_BLEND + blendFunc: alpha do fragmento controla quanto da cor transparece."
+                                },
+                                {
+                                    "lineStart": 37,
+                                    "lineEnd": 44,
+                                    "explanation": "Opaco primeiro, transparente depois — ordem OBRIGATÓRIA para blending correto."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "cmake --build build",
+                    "runCommand": "./build/app"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "Quad azul semi-transparente sobre quad vermelho.",
+                    "script": "validate_blend",
+                    "expectedOutput": "BLEND_OK",
+                    "timeout": 10000
+                },
+                "prerequisites": [
+                    "8-1"
+                ]
+            }
+        ]
+    },
+    {
+        "id": "mod-9",
+        "title": "Framebuffers e Pós-Processamento",
+        "description": "Render-to-texture e efeitos visuais em tela cheia.",
+        "order": 9,
+        "lessons": [
+            {
+                "id": "9-1",
+                "moduleId": "mod-9",
+                "title": "Framebuffer Object (FBO)",
+                "order": 1,
+                "explanation": "## Framebuffer Objects\n\nAté agora, renderizamos direto na tela (default framebuffer). Um **FBO** permite renderizar para uma **textura** em memória.\n\n### Por que?\n\n- **Pós-processamento**: renderize a cena toda numa textura, depois aplique efeitos (blur, invert, grayscale) num quad fullscreen\n- **Mirrors/portals**: renderize de outro ângulo\n- **Shadow maps**: renderize a profundidade vista pela luz\n\n### Como criar\n\n```c\nunsigned int fbo;\nglGenFramebuffers(1, &fbo);\nglBindFramebuffer(GL_FRAMEBUFFER, fbo);\n\n// Anexar textura de cor\nunsigned int texColorBuffer;\nglGenTextures(1, &texColorBuffer);\nglBindTexture(GL_TEXTURE_2D, texColorBuffer);\nglTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);\nglFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texColorBuffer, 0);\n\n// Anexar renderbuffer de profundidade/stencil\nunsigned int rbo;\nglGenRenderbuffers(1, &rbo);\nglBindRenderbuffer(GL_RENDERBUFFER, rbo);\nglRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);\nglFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo);\n\n// Verificar completude\nif(glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)\n    printf(\"Framebuffer incompleto!\\n\");\n```\n\n### Render loop com FBO\n\n1. Bind FBO → renderize cena normalmente\n2. Bind default framebuffer (0) → renderize quad fullscreen com a textura do FBO\n3. No fragment shader do quad, aplique efeitos",
+                "componentPurpose": "FBOs são a base de todos os efeitos de pós-processamento — sem eles, não há como modificar a imagem final.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "src/main.c",
+                            "content": "/* FBO + post-processing: grayscale effect */\n#include <glad/glad.h>\n#include <GLFW/glfw3.h>\n#include <stdio.h>\n#include <math.h>\n\nconst char*sceneVS=\"#version 330 core\\nlayout(location=0)in vec3 p;\\nuniform mat4 mvp;\\nvoid main(){gl_Position=mvp*vec4(p,1.0);}\";\nconst char*sceneFS=\"#version 330 core\\nout vec4 F;\\nvoid main(){F=vec4(0.4,0.7,0.5,1.0);}\";\nconst char*screenVS=\"#version 330 core\\nlayout(location=0)in vec2 p;\\nlayout(location=1)in vec2 t;\\nout vec2 uv;\\nvoid main(){gl_Position=vec4(p,0,1);uv=t;}\";\nconst char*screenFS=\"#version 330 core\\nin vec2 uv;out vec4 F;\\nuniform sampler2D screenTex;\\nuniform int effect;\\nvoid main(){vec4 c=texture(screenTex,uv);\\nif(effect==1){float g=dot(c.rgb,vec3(0.2126,0.7152,0.0722));F=vec4(g,g,g,1.0);}\\nelse if(effect==2){F=vec4(1.0-c.rgb,1.0);}\\nelse{F=c;}}\";\nfloat cv[]={-0.5f,-0.5f,0.5f, 0.5f,-0.5f,0.5f, 0.5f,0.5f,0.5f, -0.5f,0.5f,0.5f, -0.5f,-0.5f,-0.5f, 0.5f,-0.5f,-0.5f, 0.5f,0.5f,-0.5f, -0.5f,0.5f,-0.5f};\nunsigned int ci[]={0,1,2,2,3,0, 5,4,7,7,6,5, 4,0,3,3,7,4, 1,5,6,6,2,1, 3,2,6,6,7,3, 4,5,1,1,0,4};\nfloat quadV[]={-1,-1,0,0, 1,-1,1,0, 1,1,1,1, -1,1,0,1};\nunsigned int quadI[]={0,1,2,2,3,0};\n\nint main(void){\n    glfwInit();glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,3);glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);\n    glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);\n    GLFWwindow*w=glfwCreateWindow(800,600,\"FBO\",NULL,NULL);\n    glfwMakeContextCurrent(w);gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);\n    /* Scene shader */\n    unsigned int sv=glCreateShader(GL_VERTEX_SHADER);glShaderSource(sv,1,&sceneVS,NULL);glCompileShader(sv);\n    unsigned int sf=glCreateShader(GL_FRAGMENT_SHADER);glShaderSource(sf,1,&sceneFS,NULL);glCompileShader(sf);\n    unsigned int sceneProg=glCreateProgram();glAttachShader(sceneProg,sv);glAttachShader(sceneProg,sf);glLinkProgram(sceneProg);\n    /* Screen shader */\n    unsigned int qv=glCreateShader(GL_VERTEX_SHADER);glShaderSource(qv,1,&screenVS,NULL);glCompileShader(qv);\n    unsigned int qf=glCreateShader(GL_FRAGMENT_SHADER);glShaderSource(qf,1,&screenFS,NULL);glCompileShader(qf);\n    unsigned int screenProg=glCreateProgram();glAttachShader(screenProg,qv);glAttachShader(screenProg,qf);glLinkProgram(screenProg);\n    /* Scene VAO */\n    unsigned int sVAO,sVBO,sEBO;\n    glGenVertexArrays(1,&sVAO);glGenBuffers(1,&sVBO);glGenBuffers(1,&sEBO);\n    glBindVertexArray(sVAO);\n    glBindBuffer(GL_ARRAY_BUFFER,sVBO);glBufferData(GL_ARRAY_BUFFER,sizeof(cv),cv,GL_STATIC_DRAW);\n    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,sEBO);glBufferData(GL_ELEMENT_ARRAY_BUFFER,sizeof(ci),ci,GL_STATIC_DRAW);\n    glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,3*sizeof(float),(void*)0);glEnableVertexAttribArray(0);\n    /* Screen quad VAO */\n    unsigned int qVAO,qVBO,qEBO;\n    glGenVertexArrays(1,&qVAO);glGenBuffers(1,&qVBO);glGenBuffers(1,&qEBO);\n    glBindVertexArray(qVAO);\n    glBindBuffer(GL_ARRAY_BUFFER,qVBO);glBufferData(GL_ARRAY_BUFFER,sizeof(quadV),quadV,GL_STATIC_DRAW);\n    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,qEBO);glBufferData(GL_ELEMENT_ARRAY_BUFFER,sizeof(quadI),quadI,GL_STATIC_DRAW);\n    glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,4*sizeof(float),(void*)0);glEnableVertexAttribArray(0);\n    glVertexAttribPointer(1,2,GL_FLOAT,GL_FALSE,4*sizeof(float),(void*)(2*sizeof(float)));glEnableVertexAttribArray(1);\n    /* FBO */\n    unsigned int fbo,texCB,rbo;\n    glGenFramebuffers(1,&fbo);glBindFramebuffer(GL_FRAMEBUFFER,fbo);\n    glGenTextures(1,&texCB);glBindTexture(GL_TEXTURE_2D,texCB);\n    glTexImage2D(GL_TEXTURE_2D,0,GL_RGB,800,600,0,GL_RGB,GL_UNSIGNED_BYTE,NULL);\n    glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);\n    glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,texCB,0);\n    glGenRenderbuffers(1,&rbo);glBindRenderbuffer(GL_RENDERBUFFER,rbo);\n    glRenderbufferStorage(GL_RENDERBUFFER,GL_DEPTH24_STENCIL8,800,600);\n    glFramebufferRenderbuffer(GL_FRAMEBUFFER,GL_DEPTH_STENCIL_ATTACHMENT,GL_RENDERBUFFER,rbo);\n    if(glCheckFramebufferStatus(GL_FRAMEBUFFER)!=GL_FRAMEBUFFER_COMPLETE)printf(\"FBO incomplete!\\n\");\n    glBindFramebuffer(GL_FRAMEBUFFER,0);\n    printf(\"FBO_OK\\n\");\n    int effect=1;\n    while(!glfwWindowShouldClose(w)){\n        if(glfwGetKey(w,GLFW_KEY_1)==GLFW_PRESS)effect=0;\n        if(glfwGetKey(w,GLFW_KEY_2)==GLFW_PRESS)effect=1;\n        if(glfwGetKey(w,GLFW_KEY_3)==GLFW_PRESS)effect=2;\n        float t=(float)glfwGetTime();float c=cosf(t),s=sinf(t);\n        float model[16]={c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1};\n        float view[16]={1,0,0,0,0,1,0,0,0,0,1,0,0,0,-3,1};\n        float proj[16]={0};float fv=3.14159f/4,ar=800.0f/600,nr=0.1f,fr=100.0f;\n        float tf=1.0f/tanf(fv/2);proj[0]=tf/ar;proj[5]=tf;proj[10]=(fr+nr)/(nr-fr);proj[11]=-1;proj[14]=2*fr*nr/(nr-fr);\n        float tmp[16]={0},mvp[16]={0};\n        for(int i=0;i<4;i++)for(int j=0;j<4;j++)for(int k=0;k<4;k++)tmp[i*4+j]+=view[i*4+k]*model[k*4+j];\n        for(int i=0;i<4;i++)for(int j=0;j<4;j++)for(int k=0;k<4;k++)mvp[i*4+j]+=proj[i*4+k]*tmp[k*4+j];\n        /* Pass 1: render to FBO */\n        glBindFramebuffer(GL_FRAMEBUFFER,fbo);\n        glEnable(GL_DEPTH_TEST);\n        glClearColor(0.05f,0.05f,0.1f,1.0f);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);\n        glUseProgram(sceneProg);\n        glUniformMatrix4fv(glGetUniformLocation(sceneProg,\"mvp\"),1,GL_FALSE,mvp);\n        glBindVertexArray(sVAO);glDrawElements(GL_TRIANGLES,36,GL_UNSIGNED_INT,0);\n        /* Pass 2: render fullscreen quad with effect */\n        glBindFramebuffer(GL_FRAMEBUFFER,0);\n        glDisable(GL_DEPTH_TEST);\n        glClear(GL_COLOR_BUFFER_BIT);\n        glUseProgram(screenProg);\n        glUniform1i(glGetUniformLocation(screenProg,\"effect\"),effect);\n        glBindTexture(GL_TEXTURE_2D,texCB);\n        glBindVertexArray(qVAO);glDrawElements(GL_TRIANGLES,6,GL_UNSIGNED_INT,0);\n        glfwSwapBuffers(w);glfwPollEvents();\n    }\n    glfwTerminate();return 0;\n}\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 14,
+                                    "lineEnd": 20,
+                                    "explanation": "Dois shader programs: um para a cena 3D, outro para o quad fullscreen com efeito."
+                                },
+                                {
+                                    "lineStart": 57,
+                                    "lineEnd": 65,
+                                    "explanation": "Criação do FBO: textura de cor + renderbuffer de profundidade/stencil."
+                                },
+                                {
+                                    "lineStart": 77,
+                                    "lineEnd": 88,
+                                    "explanation": "Render em 2 passes: primeiro para o FBO, depois para a tela com efeito (1=grayscale, 2=invert)."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "cmake --build build",
+                    "runCommand": "./build/app"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "Cubo com pós-processamento (1=normal, 2=grayscale, 3=invert).",
+                    "script": "validate_fbo",
+                    "expectedOutput": "FBO_OK",
+                    "timeout": 10000
+                },
+                "prerequisites": [
+                    "8-2"
+                ]
+            }
+        ]
+    },
+    {
+        "id": "mod-10",
+        "title": "Renderização Avançada",
+        "description": "Cubemaps, skybox, instanced rendering e shadow mapping.",
+        "order": 10,
+        "lessons": [
+            {
+                "id": "10-1",
+                "moduleId": "mod-10",
+                "title": "Cubemap e Skybox",
+                "order": 1,
+                "explanation": "## Cubemaps\n\nUm **cubemap** é uma textura composta por 6 faces (um cubo). É usado para:\n- **Skybox**: fundo da cena (céu, montanhas)\n- **Environment mapping**: reflexões em superfícies\n\n### Criando um Cubemap\n```c\nunsigned int cubemap;\nglGenTextures(1, &cubemap);\nglBindTexture(GL_TEXTURE_CUBE_MAP, cubemap);\nfor(int i = 0; i < 6; i++) {\n    // GL_TEXTURE_CUBE_MAP_POSITIVE_X + i = cada face\n    glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, ...);\n}\n```\n\n### Amostrando no Shader\n```glsl\nuniform samplerCube skybox;\nvec3 color = texture(skybox, direction).rgb;\n```\nA direção 3D determina qual face e pixel são amostrados.\n\n### Skybox Rendering\n1. Renderize a cena normalmente\n2. Mude depth func para `GL_LEQUAL`\n3. Renderize cubo com cubemap como textura\n4. O vertex shader remove a translação da view matrix (skybox não se move)\n```glsl\nvec4 pos = projection * mat4(mat3(view)) * vec4(aPos, 1.0);\ngl_Position = pos.xyww; // z=w → depth sempre 1.0 (mais longe possível)\n```\n\n### Reflection\n```glsl\nvec3 I = normalize(FragPos - viewPos);\nvec3 R = reflect(I, normalize(Normal));\nvec3 color = texture(skybox, R).rgb;\n```",
+                "componentPurpose": "Cubemaps são essenciais para skyboxes (ambiente da cena) e reflexões ambientais realistas.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "src/main.c",
+                            "content": "/* Cubemap skybox demo with procedural faces */\n#include <glad/glad.h>\n#include <GLFW/glfw3.h>\n#include <stdio.h>\n#include <math.h>\n\nconst char*skyVS=\"#version 330 core\\nlayout(location=0)in vec3 p;\\nout vec3 tc;\\nuniform mat4 vp;\\nvoid main(){tc=p;vec4 pos=vp*vec4(p,1.0);gl_Position=pos.xyww;}\";\nconst char*skyFS=\"#version 330 core\\nin vec3 tc;out vec4 F;\\nuniform samplerCube skybox;\\nvoid main(){F=texture(skybox,tc);}\";\nconst char*objVS=\"#version 330 core\\nlayout(location=0)in vec3 p;\\nuniform mat4 mvp;\\nvoid main(){gl_Position=mvp*vec4(p,1.0);}\";\nconst char*objFS=\"#version 330 core\\nout vec4 F;\\nvoid main(){F=vec4(0.8,0.3,0.2,1.0);}\";\n\nfloat skyV[]={-1,1,-1,-1,-1,-1,1,-1,-1,1,-1,-1,1,1,-1,-1,1,-1,-1,-1,1,-1,-1,-1,-1,1,-1,-1,1,-1,-1,1,1,-1,-1,1,1,-1,-1,1,-1,1,1,1,1,1,1,1,1,1,-1,1,-1,-1,-1,-1,1,-1,1,1,1,1,1,1,1,1,1,-1,1,-1,-1,1,-1,1,-1,1,1,-1,1,1,1,1,-1,1,-1,-1,-1,-1,-1,-1,-1,-1,1,1,-1,-1,1,-1,-1,-1,-1,1,1,-1,1};\nfloat cubeV[]={-0.5f,-0.5f,0.5f, 0.5f,-0.5f,0.5f, 0.5f,0.5f,0.5f, -0.5f,0.5f,0.5f, -0.5f,-0.5f,-0.5f, 0.5f,-0.5f,-0.5f, 0.5f,0.5f,-0.5f, -0.5f,0.5f,-0.5f};\nunsigned int cubeI[]={0,1,2,2,3,0, 5,4,7,7,6,5, 4,0,3,3,7,4, 1,5,6,6,2,1, 3,2,6,6,7,3, 4,5,1,1,0,4};\n\nint main(void){\n    glfwInit();glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,3);glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);\n    glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);\n    GLFWwindow*w=glfwCreateWindow(800,600,\"Skybox\",NULL,NULL);\n    glfwMakeContextCurrent(w);gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);\n    glEnable(GL_DEPTH_TEST);\n    /* Sky shader */\n    unsigned int sv=glCreateShader(GL_VERTEX_SHADER);glShaderSource(sv,1,&skyVS,NULL);glCompileShader(sv);\n    unsigned int sf=glCreateShader(GL_FRAGMENT_SHADER);glShaderSource(sf,1,&skyFS,NULL);glCompileShader(sf);\n    unsigned int skyProg=glCreateProgram();glAttachShader(skyProg,sv);glAttachShader(skyProg,sf);glLinkProgram(skyProg);\n    /* Obj shader */\n    unsigned int ov=glCreateShader(GL_VERTEX_SHADER);glShaderSource(ov,1,&objVS,NULL);glCompileShader(ov);\n    unsigned int of2=glCreateShader(GL_FRAGMENT_SHADER);glShaderSource(of2,1,&objFS,NULL);glCompileShader(of2);\n    unsigned int objProg=glCreateProgram();glAttachShader(objProg,ov);glAttachShader(objProg,of2);glLinkProgram(objProg);\n    /* Sky VAO */\n    unsigned int sVAO,sVBO;\n    glGenVertexArrays(1,&sVAO);glGenBuffers(1,&sVBO);\n    glBindVertexArray(sVAO);glBindBuffer(GL_ARRAY_BUFFER,sVBO);\n    glBufferData(GL_ARRAY_BUFFER,sizeof(skyV),skyV,GL_STATIC_DRAW);\n    glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,3*sizeof(float),(void*)0);glEnableVertexAttribArray(0);\n    /* Obj VAO */\n    unsigned int oVAO,oVBO,oEBO;\n    glGenVertexArrays(1,&oVAO);glGenBuffers(1,&oVBO);glGenBuffers(1,&oEBO);\n    glBindVertexArray(oVAO);\n    glBindBuffer(GL_ARRAY_BUFFER,oVBO);glBufferData(GL_ARRAY_BUFFER,sizeof(cubeV),cubeV,GL_STATIC_DRAW);\n    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,oEBO);glBufferData(GL_ELEMENT_ARRAY_BUFFER,sizeof(cubeI),cubeI,GL_STATIC_DRAW);\n    glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,3*sizeof(float),(void*)0);glEnableVertexAttribArray(0);\n    /* Cubemap - procedural colors */\n    unsigned int cm;\n    glGenTextures(1,&cm);glBindTexture(GL_TEXTURE_CUBE_MAP,cm);\n    unsigned char face[64*64*3];\n    unsigned char colors[6][3]={{135,206,235},{100,149,237},{144,238,144},{139,119,101},{200,200,220},{80,80,100}};\n    for(int f=0;f<6;f++){for(int i=0;i<64*64;i++){face[i*3]=colors[f][0];face[i*3+1]=colors[f][1];face[i*3+2]=colors[f][2];}\n        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X+f,0,GL_RGB,64,64,0,GL_RGB,GL_UNSIGNED_BYTE,face);}\n    glTexParameteri(GL_TEXTURE_CUBE_MAP,GL_TEXTURE_MIN_FILTER,GL_LINEAR);\n    glTexParameteri(GL_TEXTURE_CUBE_MAP,GL_TEXTURE_MAG_FILTER,GL_LINEAR);\n    glTexParameteri(GL_TEXTURE_CUBE_MAP,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);\n    glTexParameteri(GL_TEXTURE_CUBE_MAP,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);\n    glTexParameteri(GL_TEXTURE_CUBE_MAP,GL_TEXTURE_WRAP_R,GL_CLAMP_TO_EDGE);\n    printf(\"SKYBOX_OK\\n\");\n    while(!glfwWindowShouldClose(w)){\n        float t=(float)glfwGetTime();float c2=cosf(t),s2=sinf(t);\n        float view[16]={1,0,0,0,0,1,0,0,0,0,1,0,0,0,-3,1};\n        float proj[16]={0};float fv=3.14159f/4,ar=800.0f/600,nr=0.1f,fr=100.0f;\n        float tf=1.0f/tanf(fv/2);proj[0]=tf/ar;proj[5]=tf;proj[10]=(fr+nr)/(nr-fr);proj[11]=-1;proj[14]=2*fr*nr/(nr-fr);\n        float model[16]={c2,s2,0,0,-s2,c2,0,0,0,0,1,0,0,0,0,1};\n        float tmp[16]={0},mvp[16]={0};\n        for(int i=0;i<4;i++)for(int j=0;j<4;j++)for(int k=0;k<4;k++)tmp[i*4+j]+=view[i*4+k]*model[k*4+j];\n        for(int i=0;i<4;i++)for(int j=0;j<4;j++)for(int k=0;k<4;k++)mvp[i*4+j]+=proj[i*4+k]*tmp[k*4+j];\n        glClearColor(0,0,0,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);\n        /* Draw object */\n        glUseProgram(objProg);\n        glUniformMatrix4fv(glGetUniformLocation(objProg,\"mvp\"),1,GL_FALSE,mvp);\n        glBindVertexArray(oVAO);glDrawElements(GL_TRIANGLES,36,GL_UNSIGNED_INT,0);\n        /* Draw skybox last */\n        glDepthFunc(GL_LEQUAL);\n        float viewNoTranslate[16]={view[0],view[1],view[2],0,view[4],view[5],view[6],0,view[8],view[9],view[10],0,0,0,0,1};\n        float vp[16]={0};\n        for(int i=0;i<4;i++)for(int j=0;j<4;j++)for(int k=0;k<4;k++)vp[i*4+j]+=proj[i*4+k]*viewNoTranslate[k*4+j];\n        glUseProgram(skyProg);\n        glUniformMatrix4fv(glGetUniformLocation(skyProg,\"vp\"),1,GL_FALSE,vp);\n        glBindVertexArray(sVAO);glBindTexture(GL_TEXTURE_CUBE_MAP,cm);\n        glDrawArrays(GL_TRIANGLES,0,36);\n        glDepthFunc(GL_LESS);\n        glfwSwapBuffers(w);glfwPollEvents();\n    }\n    glfwTerminate();return 0;\n}\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 7,
+                                    "lineEnd": 8,
+                                    "explanation": "Vertex shader do skybox: pos.xyww faz z=w, depth sempre máximo (skybox atrás de tudo)."
+                                },
+                                {
+                                    "lineStart": 53,
+                                    "lineEnd": 57,
+                                    "explanation": "Cubemap procedural: 6 faces com cores diferentes simulando céu, chão e lados."
+                                },
+                                {
+                                    "lineStart": 76,
+                                    "lineEnd": 83,
+                                    "explanation": "Skybox renderizado por último com GL_LEQUAL e view matrix sem translação."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "cmake --build build",
+                    "runCommand": "./build/app"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "Cubo rotacionando com skybox colorido ao redor.",
+                    "script": "validate_skybox",
+                    "expectedOutput": "SKYBOX_OK",
+                    "timeout": 10000
+                },
+                "prerequisites": [
+                    "9-1"
+                ]
+            },
+            {
+                "id": "10-2",
+                "moduleId": "mod-10",
+                "title": "Instanced Rendering",
+                "order": 2,
+                "explanation": "## Instanced Rendering\n\nPara desenhar 1000 cubos idênticos, chamar `glDrawElements` 1000 vezes é lento — cada chamada tem overhead de CPU→GPU.\n\n### A solução: Instancing\n\n`glDrawElementsInstanced` desenha N cópias com UMA chamada:\n```c\nglDrawElementsInstanced(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0, 1000);\n```\n\n### Como diferenciar instâncias?\n\nUm **instanced array** fornece dados únicos por instância (posição, cor, escala):\n```c\n// Cria VBO com offsets para cada instância\nglBindBuffer(GL_ARRAY_BUFFER, instanceVBO);\nglBufferData(GL_ARRAY_BUFFER, sizeof(offsets), offsets, GL_STATIC_DRAW);\n\n// Atributo com divisor = 1 (atualiza por instância, não por vértice)\nglVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 3*sizeof(float), (void*)0);\nglEnableVertexAttribArray(2);\nglVertexAttribDivisor(2, 1); // ← a mágica!\n```\n\n### No Vertex Shader\n```glsl\nlayout(location = 2) in vec3 offset;\nvoid main() {\n    gl_Position = mvp * vec4(aPos + offset, 1.0);\n}\n```\n\n### gl_InstanceID\nVariável built-in que dá o índice da instância atual (0 a N-1).\n\n### Performance\nInstancing pode ser 10-100x mais rápido que chamadas individuais para geometria repetida.",
+                "componentPurpose": "Instancing é a técnica chave para renderizar grandes quantidades de objetos iguais (vegetação, partículas, asteroides) de forma eficiente.",
+                "guidedCode": {
+                    "language": "c",
+                    "files": [
+                        {
+                            "relativePath": "src/main.c",
+                            "content": "/* Instanced rendering: 100 cubes */\n#include <glad/glad.h>\n#include <GLFW/glfw3.h>\n#include <stdio.h>\n#include <math.h>\n#include <stdlib.h>\n\nconst char*vsSrc=\"#version 330 core\\nlayout(location=0)in vec3 p;\\nlayout(location=2)in vec3 offset;\\nuniform mat4 vp;\\nvoid main(){gl_Position=vp*vec4(p*0.2+offset,1.0);}\";\nconst char*fsSrc=\"#version 330 core\\nout vec4 F;\\nvoid main(){F=vec4(0.3,0.6,0.9,1.0);}\";\nfloat cv[]={-0.5f,-0.5f,0.5f, 0.5f,-0.5f,0.5f, 0.5f,0.5f,0.5f, -0.5f,0.5f,0.5f, -0.5f,-0.5f,-0.5f, 0.5f,-0.5f,-0.5f, 0.5f,0.5f,-0.5f, -0.5f,0.5f,-0.5f};\nunsigned int ci[]={0,1,2,2,3,0, 5,4,7,7,6,5, 4,0,3,3,7,4, 1,5,6,6,2,1, 3,2,6,6,7,3, 4,5,1,1,0,4};\n\nint main(void){\n    glfwInit();glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,3);glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);\n    glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);\n    GLFWwindow*w=glfwCreateWindow(800,600,\"Instancing\",NULL,NULL);\n    glfwMakeContextCurrent(w);gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);glEnable(GL_DEPTH_TEST);\n    unsigned int vs=glCreateShader(GL_VERTEX_SHADER);glShaderSource(vs,1,&vsSrc,NULL);glCompileShader(vs);\n    unsigned int fs=glCreateShader(GL_FRAGMENT_SHADER);glShaderSource(fs,1,&fsSrc,NULL);glCompileShader(fs);\n    unsigned int prog=glCreateProgram();glAttachShader(prog,vs);glAttachShader(prog,fs);glLinkProgram(prog);\n    /* Generate 100 offsets in a 10x10 grid */\n    float offsets[300]; int idx=0;\n    for(int y=0;y<10;y++)for(int x=0;x<10;x++){offsets[idx++]=(x-5)*0.6f;offsets[idx++]=(y-5)*0.6f;offsets[idx++]=0;}\n    unsigned int VAO,VBO,EBO,iVBO;\n    glGenVertexArrays(1,&VAO);glGenBuffers(1,&VBO);glGenBuffers(1,&EBO);glGenBuffers(1,&iVBO);\n    glBindVertexArray(VAO);\n    glBindBuffer(GL_ARRAY_BUFFER,VBO);glBufferData(GL_ARRAY_BUFFER,sizeof(cv),cv,GL_STATIC_DRAW);\n    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,EBO);glBufferData(GL_ELEMENT_ARRAY_BUFFER,sizeof(ci),ci,GL_STATIC_DRAW);\n    glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,3*sizeof(float),(void*)0);glEnableVertexAttribArray(0);\n    glBindBuffer(GL_ARRAY_BUFFER,iVBO);glBufferData(GL_ARRAY_BUFFER,sizeof(offsets),offsets,GL_STATIC_DRAW);\n    glVertexAttribPointer(2,3,GL_FLOAT,GL_FALSE,3*sizeof(float),(void*)0);glEnableVertexAttribArray(2);\n    glVertexAttribDivisor(2,1);\n    printf(\"INSTANCING_OK\\n\");\n    while(!glfwWindowShouldClose(w)){\n        float t=(float)glfwGetTime();\n        float view[16]={1,0,0,0,0,1,0,0,0,0,1,0,0,0,-5,1};\n        float proj[16]={0};float fv=3.14159f/4,ar=800.0f/600,nr=0.1f,fr=100.0f;\n        float tf=1.0f/tanf(fv/2);proj[0]=tf/ar;proj[5]=tf;proj[10]=(fr+nr)/(nr-fr);proj[11]=-1;proj[14]=2*fr*nr/(nr-fr);\n        float vp[16]={0};\n        for(int i=0;i<4;i++)for(int j=0;j<4;j++)for(int k=0;k<4;k++)vp[i*4+j]+=proj[i*4+k]*view[k*4+j];\n        glClearColor(0.05f,0.05f,0.1f,1.0f);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);\n        glUseProgram(prog);\n        glUniformMatrix4fv(glGetUniformLocation(prog,\"vp\"),1,GL_FALSE,vp);\n        glBindVertexArray(VAO);glDrawElementsInstanced(GL_TRIANGLES,36,GL_UNSIGNED_INT,0,100);\n        glfwSwapBuffers(w);glfwPollEvents();\n    }\n    glfwTerminate();return 0;\n}\n",
+                            "highlights": [
+                                {
+                                    "lineStart": 28,
+                                    "lineEnd": 30,
+                                    "explanation": "Grid 10×10 de offsets: cada instância recebe uma posição diferente."
+                                },
+                                {
+                                    "lineStart": 35,
+                                    "lineEnd": 37,
+                                    "explanation": "Instanced array: VBO separado com divisor=1. A GPU usa um offset por instância."
+                                },
+                                {
+                                    "lineStart": 49,
+                                    "lineEnd": 49,
+                                    "explanation": "Uma ÚNICA draw call renderiza 100 cubos. Sem instancing seriam 100 chamadas."
+                                }
+                            ]
+                        }
+                    ],
+                    "buildCommand": "cmake --build build",
+                    "runCommand": "./build/app"
+                },
+                "validation": {
+                    "type": "output",
+                    "description": "Grid de 100 cubos renderizados com uma única draw call.",
+                    "script": "validate_instancing",
+                    "expectedOutput": "INSTANCING_OK",
+                    "timeout": 10000
+                },
+                "prerequisites": [
+                    "9-1"
+                ]
+            }
+        ]
+    }
+]

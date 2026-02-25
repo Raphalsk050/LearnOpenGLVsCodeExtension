@@ -1,0 +1,124 @@
+{
+  "name": "opengl-learn",
+  "displayName": "OpenGL Learn — Interactive Guide",
+  "description": "Learn OpenGL step-by-step with interactive microtasks, detailed explanations, guided code, and automated validation.",
+  "version": "0.1.0",
+  "publisher": "opengl-learn",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR_USERNAME/opengl-learn-vscode"
+  },
+  "keywords": [
+    "opengl",
+    "graphics",
+    "learning",
+    "tutorial",
+    "3d",
+    "shader",
+    "glsl"
+  ],
+  "galleryBanner": {
+    "color": "#1a1a2e",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Education"
+  ],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "opengl-learn",
+          "title": "OpenGL Learn",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "opengl-learn": [
+        {
+          "id": "openglLessons",
+          "name": "Lessons",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "openglLearn.startLesson",
+        "title": "OpenGL Learn: Start Lesson",
+        "icon": "$(play)"
+      },
+      {
+        "command": "openglLearn.validateStep",
+        "title": "OpenGL Learn: Validate Current Step",
+        "icon": "$(check)"
+      },
+      {
+        "command": "openglLearn.resetProgress",
+        "title": "OpenGL Learn: Reset Progress"
+      },
+      {
+        "command": "openglLearn.checkEnvironment",
+        "title": "OpenGL Learn: Check Environment"
+      },
+      {
+        "command": "openglLearn.nextLesson",
+        "title": "OpenGL Learn: Next Lesson",
+        "icon": "$(arrow-right)"
+      }
+    ],
+    "menus": {
+      "view/item/context": [
+        {
+          "command": "openglLearn.startLesson",
+          "when": "view == openglLessons && viewItem == lesson",
+          "group": "inline"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "OpenGL Learn",
+      "properties": {
+        "openglLearn.compilerPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to your C/C++ compiler (gcc, g++, cl.exe, or clang). Leave empty for auto-detection."
+        },
+        "openglLearn.cmakePath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to CMake executable. Leave empty for auto-detection."
+        },
+        "openglLearn.projectDir": {
+          "type": "string",
+          "default": "",
+          "description": "Directory where OpenGL project files will be created. Defaults to workspace root."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "lint": "eslint src --ext ts",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "esbuild": "^0.20.0",
+    "eslint": "^8.56.0",
+    "sharp": "^0.34.5",
+    "typescript": "^5.3.0"
+  }
+}
